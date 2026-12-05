@@ -428,12 +428,12 @@ export default function Page(){
 
   const resetMemberPw = async () => {
     if(!rp.name.trim() || !rp.phone.trim()){ alert("회원 이름과 휴대폰 번호를 입력해 주세요"); return; }
-    if(!confirm("회원 본인 확인(이름·휴대폰)이 끝났습니까? 임시 비밀번호를 발급합니다.")) return;
+    if(!confirm("회원 본인 확인(이름·휴대폰)이 끝났습니까? 임시 비밀번호를 회원 이메일로 보냅니다.")) return;
     try{
       const res = await fetch("/api/admin/users/reset-password", {method:"POST", headers:{...authHeaders(), "Content-Type":"application/json"}, body:JSON.stringify({name:rp.name.trim(), phone:rp.phone.trim()})});
       const data = await res.json().catch(()=>({}));
       if(!res.ok || !data.ok){ alert(data.error || "발급하지 못했습니다"); return; }
-      setRp({name:"", phone:"", result:{email:data.email, tempPassword:data.tempPassword}});
+      setRp({name:"", phone:"", result:{email:data.email}});
     }catch(e){ alert("네트워크 오류입니다. 다시 시도해 주세요"); }
   };
 
@@ -878,13 +878,13 @@ export default function Page(){
           <h2 className="text-[26px] font-black">관리자 대시보드</h2>
           <div className="mt-6 border rounded-2xl p-4 space-y-2">
             <div className="font-black text-[14px]">비밀번호 초기화 (전화 문의용)</div>
-            <div className="text-[12px] text-black/50">회원의 이름과 가입 휴대폰 번호가 맞는지 확인한 뒤 임시 비밀번호를 발급합니다. 회원은 다음 로그인 때 새 비밀번호를 설정해야 합니다. 모든 발급은 기록에 남습니다.</div>
+            <div className="text-[12px] text-black/50">회원의 이름과 가입 휴대폰 번호가 맞는지 확인한 뒤 임시 비밀번호를 회원의 가입 이메일로 보냅니다. 회원은 다음 로그인 때 새 비밀번호를 설정해야 합니다. 모든 발급은 기록에 남습니다.</div>
             <input value={rp.name} onChange={e=>setRp({...rp, name:e.target.value})} placeholder="회원 이름" className="w-full bg-white border rounded-xl px-4 py-3.5 text-[14px] font-bold"/>
             <input value={rp.phone} onChange={e=>setRp({...rp, phone:e.target.value})} inputMode="tel" placeholder="가입 휴대폰 번호" className="w-full bg-white border rounded-xl px-4 py-3.5 text-[14px] font-bold"/>
-            <button onClick={resetMemberPw} className="w-full bg-black text-white rounded-full py-3.5 font-bold">임시 비밀번호 발급</button>
+            <button onClick={resetMemberPw} className="w-full bg-black text-white rounded-full py-3.5 font-bold">임시 비밀번호 메일 발송</button>
             {rp.result && <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[13px]">
-              <div>{rp.result.email} · 임시 비밀번호 <b className="font-black">{rp.result.tempPassword}</b></div>
-              <div className="text-[11px] text-black/50 mt-1">회원에게 알려 준 뒤 이 화면을 닫으세요. 다시 볼 수 없습니다.</div>
+              <div>{rp.result.email} 주소로 임시 비밀번호를 보냈습니다.</div>
+              <div className="text-[11px] text-black/50 mt-1">회원에게 메일함을 확인하라고 안내하세요. 임시 비밀번호는 화면에 표시되지 않습니다.</div>
               <button onClick={()=>setRp({...rp, result:null})} className="mt-2 text-[11px] underline text-black/60">확인 후 지우기</button>
             </div>}
           </div><div className="mt-4 grid grid-cols-3 gap-2"><div className="bg-black text-white rounded-2xl p-4"><div className="text-[11px] text-white/60">총 회원</div><div className="text-[22px] font-black">{adminData.users.length}명</div></div><div className="bg-violet-600 text-white rounded-2xl p-4"><div className="text-[11px] text-white/60">절약 진단</div><div className="text-[22px] font-black">{adminData.savings.length}건</div></div><div className="bg-amber-400 text-black rounded-2xl p-4"><div className="text-[11px]">추천</div><div className="text-[22px] font-black">{adminData.referrals?.length||0}건</div></div></div><div className="mt-6"><div className="flex justify-between"><h3 className="font-black">회원 목록</h3><button onClick={loadAdmin} className="text-[11px] bg-black/5 px-3 py-1 rounded-full">새로고침</button></div><div className="mt-3 space-y-2">{adminData.users.map(u=><div key={u.id} className="border rounded-2xl p-4"><div className="flex justify-between items-center"><span className="font-bold">{u.name} {u.suspended && <span className="text-[11px] text-red-500">[정지]</span>}</span><span className="text-[11px] text-black/40">{u.created_at?.slice(0,10)}</span></div><div className="text-[12px] text-black/50 mt-1">{u.phone} | {u.email}</div><div className="mt-2 flex justify-end"><button onClick={async()=>{ if(!confirm((u.suspended?"정지를 해제":"정지")+"할까요?\n"+u.email)) return; try{ const r=await fetch("/api/admin/users/suspend",{method:"POST",headers:{"Content-Type":"application/json", ...authHeaders()},body:JSON.stringify({id:u.id, suspend:!u.suspended})}); const d=await r.json().catch(()=>({})); if(r.ok) loadAdmin(); else alert(d.error||"처리에 실패했습니다"); }catch(e){ alert("네트워크 오류입니다. 다시 시도해 주세요"); } }} className={"text-[11px] px-3 py-1 rounded-full font-bold "+(u.suspended?"bg-black/5":"bg-red-50 text-red-600")}>{u.suspended?"정지 해제":"정지"}</button></div></div>)}</div></div></div>}
