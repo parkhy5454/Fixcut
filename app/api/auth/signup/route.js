@@ -2,7 +2,7 @@
 import { neon } from "@neondatabase/serverless";
 import { hashPassword, makeSessionToken, validatePassword } from "../password.js";
 import { allowRequest, clientIpHash } from "../ratelimit.js";
-import { ensureTables, ensureReferralCode, createReferral } from "../referral.js";
+import { ensureTables, ensureReferralCode, createReferral, grantSignupBonus } from "../referral.js";
 import { encryptField, phoneHash } from "../crypto.js";
 export async function POST(req){
   try{
@@ -37,6 +37,7 @@ export async function POST(req){
     const user = rows[0];
     const ipHash = clientIpHash(req);
     await sql`UPDATE users SET signup_ip_hash=${ipHash} WHERE id=${user.id}`;
+    try{ await grantSignupBonus(sql, cleanEmail); }catch(e){ console.error("signup bonus", e); }
 
     // 추천 코드로 가입한 경우 추천 관계와 대기 포인트를 서버에서 만든다
     let referred = false;

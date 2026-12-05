@@ -1,7 +1,9 @@
 import { randomBytes } from "crypto";
 import { migrateLegacyData } from "./crypto.js";
 
-export const REWARD = 3900;       // 적립 금액 (추천한 사람, 추천받은 사람 각각)
+export const REWARD_REFERRER = 1900; // 추천한 사람에게 적립 (추천 1건 성사 시)
+export const REWARD_REFEREE = 1900;  // 추천받아 가입한 사람에게 적립 (추천 1건 성사 시)
+export const SIGNUP_BONUS = 500;     // 가입 보너스 (본인 인증과 첫 진단 후 확정)
 export const EXPIRE_MONTHS = 12;  // 적립 포인트 유효기간
 export const DAILY_LIMIT = 5;     // 추천인이 24시간 안에 이만큼 넘게 추천하면 보류
 export const MONTHLY_CAP = 5;     // 추천인 월 적립 상한 (명 기준). 넘는 추천 보상은 보류
@@ -40,6 +42,11 @@ export async function ensureReferralCode(sql, id, email){
   return null;
 }
 
+// 가입 보너스를 대기 상태로 기록한다 (본인 인증과 첫 진단 후 확정)
+export async function grantSignupBonus(sql, email){
+  await sql`INSERT INTO point_ledger (email, reason, amount, status) VALUES (${email.toLowerCase()}, 'signup_bonus', ${SIGNUP_BONUS}, 'pending')`;
+}
+
 // 추천 관계와 양쪽 대기 포인트를 함께 만든다 (회원가입 API 안에서만 호출)
 // 남용 의심이면 포인트를 보류(held) 상태로 만들고, 관리자가 승인하기 전까지는 적립되지 않는다.
 export async function createReferral(sql, referrerCode, referredName, referredEmail, ipHash = null){
@@ -64,8 +71,8 @@ export async function createReferral(sql, referrerCode, referredName, referredEm
   await sql`INSERT INTO referrals (referrer_code, referred_name, referred_email, ip_hash) VALUES (${referrerCode}, ${referredName}, ${referred}, ${ipHash})`;
   const rStatus = referrerReasons.length ? "held" : "pending";
   const eStatus = refereeReasons.length ? "held" : "pending";
-  await sql`INSERT INTO point_ledger (email, reason, ref_email, amount, status, hold_reason) VALUES (${referrer}, 'referral_referrer', ${referred}, ${REWARD}, ${rStatus}, ${referrerReasons.join(",") || null})`;
-  await sql`INSERT INTO point_ledger (email, reason, ref_email, amount, status, hold_reason) VALUES (${referred}, 'referral_referee', ${referrer}, ${REWARD}, ${eStatus}, ${refereeReasons.join(",") || null})`;
+  await sql`INSERT INTO point_ledger (email, reason, ref_email, amount, status, hold_reason) VALUES (${referrer}, 'referral_referrer', ${referred}, ${REWARD_REFERRER}, ${rStatus}, ${referrerReasons.join(",") || null})`;
+  await sql`INSERT INTO point_ledger (email, reason, ref_email, amount, status, hold_reason) VALUES (${referred}, 'referral_referee', ${referrer}, ${REWARD_REFEREE}, ${eStatus}, ${refereeReasons.join(",") || null})`;
   return {ok:true, held: referrerReasons.length > 0 || refereeReasons.length > 0};
 }
 
@@ -78,7 +85,7 @@ export async function confirmRewards(sql, email){
   if(d.length === 0) return 0;
   const done = await sql`
     UPDATE point_ledger SET status='confirmed', confirmed_at=NOW(), expires_at=NOW() + make_interval(months => ${EXPIRE_MONTHS})
-    WHERE status='pending' AND ((email=${e} AND reason='referral_referee') OR (reason='referral_referrer' AND ref_email=${e}))
+    WHERE status='pending' AND ((email=${e} AND reason IN ('referral_referee','signup_bonus')) OR (reason='referral_referrer' AND ref_email=${e}))
     RETURNING id`;
   return done.length;
 }

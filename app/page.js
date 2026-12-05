@@ -926,7 +926,7 @@ export default function Page(){
 
         {tab==="saving" && <div className="mt-6">{!result ? <div className="text-center py-20"><div className="text-[14px] font-bold">진단 먼저 해주세요</div><button onClick={()=>{setTab("diag"); setStep(1);}} className="mt-4 bg-[#3D2C00] text-white rounded-full px-6 py-2 text-[13px]">진단하기</button></div> : <div><h2 className="text-[26px] font-black">월 약 {formatComma(result.total)}원 절약 <span className="text-[13px] font-bold text-black/60">(추정)</span></h2><p className="text-[13px] text-black/70 mt-1">아래 방법으로 절약할 수 있어요</p>
           {auth && referralCode && <div className="mb-4 rounded-2xl bg-gradient-to-br from-amber-300 to-orange-400 p-4">
-            <div className="text-[14px] font-black">친구 1명 추천하면 나도 친구도 3,900포인트</div>
+            <div className="text-[14px] font-black">친구 1명 추천하면 나도 1,900포인트, 친구도 1,900포인트</div>
             <div className="text-[12px] mt-1">포인트로 상세 리포트를 열람할 수 있어요 · 내 추천 코드 <b>{referralCode}</b></div>
             <div className="text-[11px] mt-1 opacity-80">친구가 이메일 인증과 첫 진단을 마쳐야 포인트가 적립됩니다</div>
             <button onClick={shareKakao} className="mt-3 w-full bg-[#3D2C00] text-white rounded-full py-3 font-bold text-[14px]">친구에게 공유하기</button>
@@ -1015,7 +1015,7 @@ export default function Page(){
         </div>}
 
         {tab==="referral" && <div className="mt-6">
-          <h2 className="text-[26px] font-black leading-tight">친구 추천하면<br/><span className="text-amber-500">둘 다 3,900포인트!</span></h2>
+          <h2 className="text-[26px] font-black leading-tight">친구 추천하면<br/><span className="text-amber-500">둘 다 1,900포인트!</span></h2>
           {!auth ? <div className="text-center py-16"><div className="font-bold">로그인이 필요해요</div><button onClick={()=>setShowAuth("login")} className="mt-4 bg-[#3D2C00] text-white rounded-full px-6 py-2">로그인</button></div> : <>
           <div className="mt-6 bg-[#3D2C00] text-white rounded-[24px] p-6">
             <div className="text-[11px] text-white/50">내 추천 코드</div>
@@ -1033,7 +1033,7 @@ export default function Page(){
             <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center"><div className="text-[20px] font-black">{formatComma(points.balance)}P</div><div className="text-[11px] text-black/70">사용 가능 포인트</div></div>
             <div className="bg-gray-50 border rounded-2xl p-4 text-center"><div className="text-[20px] font-black">{formatComma(points.pending)}P</div><div className="text-[11px] text-black/70">적립 대기</div></div>
           </div>
-          <div className="mt-3 text-[11px] text-black/60 leading-relaxed">※ 포인트는 친구가 이메일 인증과 첫 진단을 마친 뒤 적립됩니다. 3,900포인트로 상세 리포트를 30일 동안 열람할 수 있습니다. 적립 포인트는 적립일부터 12개월 동안 유효합니다.</div>
+          <div className="mt-3 text-[11px] text-black/60 leading-relaxed">※ 가입하면 500포인트를 드리고, 포인트는 이메일 인증과 첫 진단을 마친 뒤 적립됩니다. 3,900포인트로 상세 리포트를 30일 동안 열람할 수 있습니다. 적립 포인트는 적립일부터 12개월 동안 유효합니다.</div>
           <div className="mt-8"><h3 className="font-black">추천 현황</h3>
             <div className="mt-3 space-y-2">
               {points.referrals.length===0 ? <div className="text-center py-8 bg-gray-50 rounded-2xl"><div className="text-[13px] font-bold">아직 추천한 친구가 없어요</div><div className="text-[11px] text-black/60 mt-1">친구에게 링크를 공유해 보세요</div></div> :
@@ -1220,7 +1220,7 @@ export default function Page(){
           {showAuth==="signup" && <><input value={authForm.name} onChange={e=>setAuthForm({...authForm,name:e.target.value})} placeholder="이름" className="w-full bg-gray-50 border rounded-2xl px-5 py-4"/><div><div className="text-[11px] font-bold text-black/70 mb-1">핸드폰 번호 (숫자만 입력)</div><input value={authForm.phone} onChange={e=>setAuthForm({...authForm,phone:formatPhone(e.target.value)})} inputMode="numeric" placeholder="010-1234-5678" className="w-full bg-gray-50 border rounded-2xl px-5 py-4"/></div></>}
           <input value={authForm.email} onChange={e=>setAuthForm({...authForm,email:e.target.value})} placeholder="이메일" className="w-full bg-gray-50 border rounded-2xl px-5 py-4"/>
           <input value={authForm.password} onChange={e=>setAuthForm({...authForm,password:e.target.value})} placeholder="비밀번호" type="password" className="w-full bg-gray-50 border rounded-2xl px-5 py-4"/>
-          {showAuth==="signup" && <div><div className="text-[11px] font-bold text-black/70 mb-1">친구 추천 코드 (선택)</div><input value={authForm.referralCode} onChange={e=>setAuthForm({...authForm,referralCode:e.target.value})} placeholder="추천 코드 있으면 입력" className="w-full bg-amber-50 border border-amber-200 rounded-2xl px-5 py-4 text-[14px]"/><div className="text-[10px] text-amber-600 mt-1">추천 코드 입력하면 3,900포인트 혜택!</div></div>}
+          {showAuth==="signup" && <div><div className="text-[11px] font-bold text-black/70 mb-1">친구 추천 코드 (선택)</div><input value={authForm.referralCode} onChange={e=>setAuthForm({...authForm,referralCode:e.target.value})} placeholder="추천 코드 있으면 입력" className="w-full bg-amber-50 border border-amber-200 rounded-2xl px-5 py-4 text-[14px]"/><div className="text-[10px] text-amber-600 mt-1">추천 코드 입력하면 1,900포인트 혜택!</div></div>}
           {showAuth==="signup" && <label className="flex items-start gap-2 text-[12px] text-black/60"><input type="checkbox" checked={authForm.agree} onChange={e=>setAuthForm({...authForm,agree:e.target.checked})} className="mt-0.5"/><span>[필수] 이용약관 및 개인정보 처리방침에 동의합니다</span></label>}
           <button onClick={submitAuth} className="w-full bg-[#3D2C00] text-white rounded-full py-4 font-bold">{showAuth==="signup"?"가입하기":"로그인"}</button>
           {showAuth==="login" && <button onClick={()=>{setResetStep("request"); setResetEmail(authForm.email); setResetCode(""); setResetPw("");}} className="w-full text-[12px] text-black/70 underline">비밀번호를 잊으셨나요?</button>}{showAuth==="login" && <p className="text-center text-[11px] text-black/60">메일을 받을 수 없으면 관리자에게 전화해 임시 비밀번호를 받으세요{SUPPORT_PHONE ? " ("+SUPPORT_PHONE+")" : ""}</p>}
