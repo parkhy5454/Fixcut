@@ -12,6 +12,18 @@ const OTT_OPTIONS = {
   wavve:{},
   tving:{},
 };
+// 항목 종류별 실행 단계 (체크리스트)
+const ACTION_STEPS={
+  "통신":["통신사 앱에서 약정·할부 잔액 확인","알뜰폰 가입 후 번호이동 신청","개통 완료 후 기존 요금제 해지 확인"],
+  "OTT":["구독 설정에서 요금제 변경 또는 해지 선택","다음 결제일 전에 완료","해지 후 재가입 혜택 여부 확인"],
+  "담보":["기존 대출의 중도상환수수료 조회","새 대출 금리·한도·조건 2곳 이상 비교","신규 대출 실행 후 기존 대출 상환","상환 확인서 보관"],
+  "신용":["기존 대출의 중도상환수수료 조회","새 대출 금리·한도·조건 2곳 이상 비교","신규 대출 실행 후 기존 대출 상환","상환 확인서 보관"],
+  "전세":["기존 대출의 중도상환수수료 조회","보증 조건과 새 대출 금리 비교","신규 대출 실행 후 기존 대출 상환"],
+  "사업자":["기존 대출의 중도상환수수료 조회","새 대출 금리·한도·조건 2곳 이상 비교","신규 대출 실행 후 기존 대출 상환"],
+  "대출":["기존 대출의 중도상환수수료 조회","새 대출 금리·한도·조건 2곳 이상 비교","신규 대출 실행 후 기존 대출 상환"],
+  "예금/적금":["만기일과 중도해지 이율 확인","만기 후 재예치 또는 이동 결정"],
+  "연금":["이전 수수료와 세액공제 한도 확인","금융사 앱 또는 창구에서 이전 신청"]
+};
 // 항목 종류별 실행 안내
 const ACTION_GUIDE={
   "통신":"번호이동 전에 약정·할부 잔액을 확인하고, 개통 후 기존 요금제를 해지하세요.",
@@ -652,25 +664,26 @@ export default function Page(){
           {profitBox(sumGain(result.details,false), sumGain(result.details,true), true)}
           <button onClick={()=>setShowDetail(v=>!v)} className="w-full mb-3 bg-black/5 rounded-2xl py-3 text-[13px] font-bold">{showDetail?"상세 분석 접기 ▴":"상세 분석 보기 ▾"}</button>
           {showDetail && <div className="mb-4 space-y-3">
-            {(()=>{const items=(result.details||[]).filter(d=>!d.gain); const m=items.reduce((a,d)=>a+(d.save||0),0); return (
-              <div className="rounded-2xl bg-black text-white p-4">
-                <div className="text-[12px] text-white/60 font-bold">상세 분석 리포트</div>
-                <div className="mt-1 text-[16px] font-black">절감 항목 {items.length}개 · 월 {formatComma(m)}원</div>
-                <div className="text-[12px] text-white/70 mt-1">연간 약 {formatComma(m*12)}원 (현재 조건 1년 유지 가정)</div>
-                <div className="text-[11px] text-white/60 mt-2">절감액이 큰 순서대로 실행하는 것을 추천합니다.</div>
-              </div>)})()}
+            <div className="text-[13px] font-black">실행 체크리스트</div>
+            <div className="text-[12px] text-black/50 -mt-2">절감액이 큰 항목부터 순서대로 진행하세요.</div>
             {(result.details||[]).length===0 && <div className="text-center text-[13px] text-black/40 py-6">분석할 항목이 없습니다</div>}
-            {[...(result.details||[])].sort((a,b)=>(b.save||0)-(a.save||0)).map((d,i)=>(
-              <div key={i} className="border rounded-2xl p-4">
-                <div className="flex justify-between items-start gap-2">
-                  <div className="font-black text-[14px]"><span className="inline-block mr-2 text-[10px] font-black text-white bg-black px-2 py-0.5 rounded-full align-middle">{i+1}순위</span>{d.title}</div>
-                  <div className={"font-black text-[14px] whitespace-nowrap "+(d.gain?"text-violet-600":"")}>{d.gain?"+":"−"}{formatComma(d.save||0)}원</div>
+            {[...(result.details||[])].sort((a,b)=>(b.save||0)-(a.save||0)).map((d,i)=>{
+              const steps=ACTION_STEPS[d.cat]||["변경 전 약관과 해지 조건 확인","신청 후 적용일 확인"];
+              return (
+              <div key={i} className="border-2 border-black rounded-2xl p-4 bg-white">
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-black text-white bg-black px-2 py-0.5 rounded-full">{i+1}순위</span>
+                  <span className="text-[11px] font-bold text-black/50">{d.cat}</span>
                 </div>
+                <div className="font-black text-[15px] mt-2">{d.title}</div>
+                <div className="text-[13px] font-bold mt-1 text-black/70">{d.gain?"+":"−"}{formatComma(d.save||0)}원/월 · 연 {formatComma((d.save||0)*12)}원</div>
                 {d.desc && <div className="text-[12px] text-black/50 mt-1">{d.desc}</div>}
-                <div className="text-[12px] text-black/70 mt-2">연간 약 {formatComma((d.save||0)*12)}원 (월 {formatComma(d.save||0)}원 × 12)</div>
-                <div className="text-[12px] text-black/70 mt-1 leading-relaxed">▶ {ACTION_GUIDE[d.cat] || "변경 전에 약관과 해지 조건을 확인하세요."}</div>
-              </div>
-            ))}
+                <div className="mt-3 space-y-1.5">
+                  {steps.map((st,j)=>(<div key={j} className="flex gap-2 text-[13px] leading-relaxed"><span className="font-black">☐</span><span>{st}</span></div>))}
+                </div>
+                <div className="mt-3 text-[11px] text-black/40 leading-relaxed">{ACTION_GUIDE[d.cat] || "변경 전에 약관과 해지 조건을 확인하세요."}</div>
+              </div>);
+            })}
             <div className="text-[11px] text-black/40 leading-relaxed">※ 금액과 조건은 시점에 따라 달라질 수 있으니 신청 전에 공식 페이지에서 확인하세요. 연간 금액은 현재 조건이 계속된다고 가정한 값입니다.</div>
           </div>}
           {(()=>{const G=["통신비","구독","대출","예/적금","연금"]; const map={통신:"통신비",OTT:"구독",담보:"대출",신용:"대출",전세:"대출",대출:"대출",예금:"예/적금",적금:"예/적금",연금:"연금"}; const sums={}; G.forEach(g=>sums[g]=0); result.details.forEach(d=>{const g=map[catOf(d)]; if(g) sums[g]+= d.gain? -d.save : d.save;}); return <div className="mt-4 grid grid-cols-5 gap-1 bg-black text-white rounded-2xl p-3 text-center">{G.map(g=><div key={g} className="min-w-0"><div className="text-[10px] text-white/60">{g}</div><div className="text-[11px] font-black mt-1 break-all">{(sums[g]? (sums[g]>0? "−":"+")+formatComma(Math.abs(sums[g]))+"원" : "-")}</div></div>)}</div>;})()}<div className="mt-6 space-y-3">{sortDetails(result.details).filter(d=>!d.gain).map((d,i)=><div key={i} className="border rounded-2xl p-4 flex justify-between items-start gap-3"><div className="min-w-0"><div className="flex items-center gap-2"><span className="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-black text-white">{catOf(d)}</span><span className="font-bold text-[14px]">{d.title}</span></div><div className="text-[11px] text-black/40 mt-1">{d.desc}</div></div><div className={"font-black text-[15px] whitespace-nowrap "+(d.gain?"text-emerald-600":"text-violet-600")}>{d.gain?"+":"−"}{formatComma(d.save)}원</div></div>)}{sumGain(result.details,false)>0 && <div className="flex justify-between items-center border-t pt-3 mt-1"><span className="font-bold text-[13px]">절감 합계</span><span className="font-black text-violet-600 text-[15px]">−{formatComma(sumGain(result.details,false))}원</span></div>}{sortDetails(result.details).filter(d=>d.gain).map((d,i)=><div key={i} className="border rounded-2xl p-4 flex justify-between items-start gap-3"><div className="min-w-0"><div className="flex items-center gap-2"><span className="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-black text-white">{catOf(d)}</span><span className="font-bold text-[14px]">{d.title}</span></div><div className="text-[11px] text-black/40 mt-1">{d.desc}</div></div><div className={"font-black text-[15px] whitespace-nowrap "+(d.gain?"text-emerald-600":"text-violet-600")}>{d.gain?"+":"−"}{formatComma(d.save)}원</div></div>)}{sumGain(result.details,true)>0 && <div className="flex justify-between items-center border-t pt-3 mt-1"><span className="font-bold text-[13px]">수익 합계</span><span className="font-black text-emerald-600 text-[15px]">+{formatComma(sumGain(result.details,true))}원</span></div>}{result.details.length>0 && <div className="flex justify-between items-center border-t pt-4 mt-2"><span className="font-black text-[14px]">전체 수익 (월)</span><span className="font-black text-emerald-600 text-[16px]">+{formatComma(sumGain(result.details,false)+sumGain(result.details,true))}원<span className="text-[10px] font-bold ml-1 text-black/50">(연 {formatComma((sumGain(result.details,false)+sumGain(result.details,true))*12)}원)</span></span></div>}</div><button onClick={()=>setShowRef(!showRef)} className="mt-6 w-full border rounded-2xl py-3.5 font-bold text-[13px] flex justify-between items-center px-4 hover:bg-gray-50"><span>참고 금리 (저축·연금 비교)</span><span className="text-black/40">{showRef?"접기 ▲":"보기 ▼"}</span></button>
