@@ -1,7 +1,7 @@
 
 import { neon } from "@neondatabase/serverless";
 import { hashPassword, makeSessionToken, validatePassword } from "../password.js";
-import { allowRequest } from "../ratelimit.js";
+import { allowRequest, clientIpHash } from "../ratelimit.js";
 import { ensureTables, ensureReferralCode, createReferral } from "../referral.js";
 import { encryptField, phoneHash } from "../crypto.js";
 export async function POST(req){
@@ -35,13 +35,15 @@ export async function POST(req){
     }
     if(rows.length === 0) return Response.json({ok:false, error:"입력하신 정보로 가입할 수 없습니다. 이미 가입된 정보가 있는지 확인해 주세요"}, {status:409});
     const user = rows[0];
+    const ipHash = clientIpHash(req);
+    await sql`UPDATE users SET signup_ip_hash=${ipHash} WHERE id=${user.id}`;
 
     // 추천 코드로 가입한 경우 추천 관계와 대기 포인트를 서버에서 만든다
     let referred = false;
     const refCode = (referralCode||"").trim().toUpperCase();
     if(refCode){
       try{
-        const r = await createReferral(sql, refCode, cleanName, cleanEmail);
+        const r = await createReferral(sql, refCode, cleanName, cleanEmail, ipHash);
         referred = r.ok === true;
       }catch(e){ console.error("referral create failed", e); }
     }

@@ -87,6 +87,134 @@ const NAV = [
 ];
 
 
+// 설정 화면의 재방문 기능 묶음: 금리 알림, 가족 합산, 열람권
+function memberHeaders(){
+  try{
+    const t = localStorage.getItem("fixcut_token");
+    const a = JSON.parse(localStorage.getItem("fixcut_auth") || "null");
+    const h = {"Content-Type":"application/json"};
+    if(t) h.Authorization = "Bearer " + t;
+    if(a?.email) h["X-User-Email"] = a.email;
+    const o = localStorage.getItem("fixcut_otp");
+    if(o) h["X-Admin-Otp"] = o;
+    return h;
+  }catch(e){ return {"Content-Type":"application/json"}; }
+}
+function MemberExtras({ email }){
+  const [optIn,setOptIn]=useState(null);
+  const [family,setFamily]=useState(null);
+  const [tickets,setTickets]=useState(0);
+  const [target,setTarget]=useState("");
+  const [msg,setMsg]=useState("");
+  const won = (x) => (x||0).toLocaleString("ko-KR") + "원";
+  const load = () => {
+    if(!email) return;
+    fetch("/api/alerts?email="+encodeURIComponent(email), {headers: memberHeaders()}).then(r=>r.json()).then(d=>{ if(d.ok) setOptIn(d.optIn); }).catch(()=>{});
+    fetch("/api/family?email="+encodeURIComponent(email), {headers: memberHeaders()}).then(r=>r.json()).then(d=>{ if(d.ok) setFamily(d); }).catch(()=>{});
+    fetch("/api/points?email="+encodeURIComponent(email), {headers: memberHeaders()}).then(r=>r.json()).then(d=>{ if(d.ok) setTickets(d.tickets||0); }).catch(()=>{});
+  };
+  useEffect(load,[email]);
+  const post = async (url, body) => {
+    try{
+      const r = await fetch(url, {method:"POST", headers: memberHeaders(), body: JSON.stringify({email, ...body})});
+      const d = await r.json();
+      return {ok: r.ok && d.ok, data: d};
+    }catch(e){ return {ok:false, data:{error:"네트워크 오류가 발생했습니다"}}; }
+  };
+  const toggleAlert = async () => {
+    const r = await post("/api/alerts", {optIn: !optIn});
+    if(r.ok){ setOptIn(r.data.optIn); setMsg(r.data.optIn ? "금리 변화 알림을 켰어요" : "금리 변화 알림을 껐어요"); }
+    else setMsg(r.data.error || "처리하지 못했습니다");
+  };
+  const invite = async () => {
+    const t = target.trim();
+    if(!t) return;
+    const r = await post("/api/family", {action:"invite", target: t});
+    setMsg(r.data.message || r.data.error || ""); if(r.ok){ setTarget(""); load(); }
+  };
+  const familyAction = async (action, id) => {
+    const r = await post("/api/family", {action, id});
+    if(!r.ok) setMsg(r.data.error || "처리하지 못했습니다"); else load();
+  };
+  const useTicket = async () => {
+    const r = await post("/api/tickets/use", {});
+    if(r.ok){ setTickets(r.data.tickets); setMsg("열람권을 사용했어요. 30일 동안 전체 항목을 볼 수 있어요."); }
+    else setMsg(r.data.error || "사용하지 못했습니다");
+  };
+  const members = family?.members || [];
+  return <div className="mt-6 space-y-4">
+    {msg && <div className="text-[12px] font-bold bg-black/5 rounded-xl px-4 py-3">{msg}</div>}
+    <div className="border rounded-2xl p-5 space-y-2">
+      <div className="flex justify-between items-center"><div className="font-black text-[14px]">금리 변화 알림 (무료)</div><button onClick={toggleAlert} className={"text-[12px] font-bold rounded-full px-4 py-1.5 "+(optIn?"bg-black text-white":"bg-black/5")}>{optIn?"켜짐":"꺼짐"}</button></div>
+      <div className="text-[11px] text-black/50">주택담보·신용대출 최저 금리가 0.1%p 이상 바뀌면 이메일로 알려 드려요.</div>
+    </div>
+    <div className="border rounded-2xl p-5 space-y-3">
+      <div className="font-black text-[14px]">가족 합산</div>
+      <div className="text-[11px] text-black/50">가족이 서로 수락하면 최근 진단의 절약 가능 금액을 한 화면에 모아 봐요. 가입된 이메일로만 요청할 수 있어요.</div>
+      <div className="flex gap-2">
+        <input value={target} onChange={e=>setTarget(e.target.value)} placeholder="가족의 가입 이메일" className="flex-1 bg-white border rounded-xl px-3 py-2 text-[13px]"/>
+        <button onClick={invite} className="bg-black text-white rounded-full px-4 text-[12px] font-bold">요청</button>
+      </div>
+      {members.map(m=><div key={m.id} className="flex justify-between items-center bg-black/5 rounded-xl px-3 py-2 text-[12px]">
+        <div><div className="font-bold">{m.name || "회원"} <span className="text-black/40">{m.email}</span></div>
+          <div className="text-black/50">{m.status==="active" ? "합산 중 · "+won(m.total) : m.direction==="received" ? "수락 요청이 왔어요" : "상대의 수락을 기다리는 중"}</div></div>
+        <div className="flex gap-1">
+          {m.direction==="received" && m.status!=="active" && <button onClick={()=>familyAction("accept", m.id)} className="bg-black text-white rounded-full px-3 py-1 font-bold">수락</button>}
+          <button onClick={()=>familyAction("remove", m.id)} className="bg-black/10 rounded-full px-3 py-1 font-bold">끊기</button>
+        </div>
+      </div>)}
+      {family && <div className="text-[13px] font-bold">가족 합산 절약 가능 금액: {won(family.familyTotal)}</div>}
+    </div>
+    <div className="border rounded-2xl p-5 space-y-2">
+      <div className="flex justify-between items-center"><div className="font-black text-[14px]">열람권</div><div className="text-[12px] font-bold">보유 {tickets}장</div></div>
+      <div className="text-[11px] text-black/50">열람권 1장으로 30일 동안 전체 항목과 체크리스트를 볼 수 있어요. 포인트를 쓰지 않아요.</div>
+      <button onClick={useTicket} disabled={tickets<1} className="w-full bg-black text-white rounded-full py-3 font-bold text-[13px] disabled:opacity-40">열람권 1장 사용</button>
+      <button disabled className="w-full bg-black/5 text-black/40 rounded-full py-3 font-bold text-[13px]">열람권 패키지 구매 (결제 준비 중)</button>
+    </div>
+  </div>;
+}
+
+function AdminExtras(){
+  const [holds,setHolds]=useState([]);
+  const [email,setEmail]=useState("");
+  const [count,setCount]=useState("1");
+  const [msg,setMsg]=useState("");
+  const load = () => {
+    fetch("/api/admin/holds", {headers: memberHeaders()}).then(r=>r.json()).then(d=>{ if(d.ok) setHolds(d.holds||[]); }).catch(()=>{});
+  };
+  useEffect(load,[]);
+  const act = async (id, action) => {
+    const r = await fetch("/api/admin/holds", {method:"POST", headers: memberHeaders(), body: JSON.stringify({id, action})});
+    const d = await r.json();
+    if(!r.ok || !d.ok) setMsg(d.error || "처리하지 못했습니다"); else { setMsg(action==="release"?"승인했습니다":"반려했습니다"); load(); }
+  };
+  const grant = async () => {
+    const r = await fetch("/api/admin/tickets", {method:"POST", headers: memberHeaders(), body: JSON.stringify({email, count: Number(count)})});
+    const d = await r.json();
+    setMsg(r.ok && d.ok ? `열람권 지급 완료 (보유 ${d.tickets}장)` : (d.error || "지급하지 못했습니다"));
+    if(r.ok && d.ok){ setEmail(""); }
+  };
+  return <div className="mt-4 border rounded-2xl p-4 space-y-3">
+    <div className="font-black text-[14px]">추천 보상 보류 ({holds.length}건)</div>
+    <div className="text-[11px] text-black/50">남용이 의심되어 적립이 멈춘 추천입니다. 확인 후 승인하면 대기 포인트로 바뀌고, 반려하면 적립되지 않아요.</div>
+    {holds.length===0 && <div className="text-[12px] text-black/40">보류된 추천이 없습니다</div>}
+    {holds.map(h=><div key={h.id} className="bg-black/5 rounded-xl p-3 text-[12px] space-y-1">
+      <div className="font-bold">{h.email} · {h.amount.toLocaleString("ko-KR")}P ({h.reason==="referral_referrer"?"추천인":"추천받은 사람"})</div>
+      <div className="text-black/50">사유: {h.hold_reason || "-"} · 상대 {h.ref_email}</div>
+      <div className="flex gap-2 pt-1"><button onClick={()=>act(h.id,"release")} className="bg-black text-white rounded-full px-3 py-1 font-bold">승인</button><button onClick={()=>act(h.id,"reject")} className="bg-black/10 rounded-full px-3 py-1 font-bold">반려</button></div>
+    </div>)}
+    <div className="pt-3 border-t space-y-2">
+      <div className="font-black text-[13px]">열람권 지급</div>
+      <div className="flex gap-2">
+        <input value={email} onChange={e=>setEmail(e.target.value)} placeholder="회원 이메일" className="flex-1 bg-white border rounded-xl px-3 py-2 text-[13px]"/>
+        <input value={count} onChange={e=>setCount(e.target.value.replace(/\D/g,""))} inputMode="numeric" className="w-16 bg-white border rounded-xl px-2 py-2 text-[13px]"/>
+        <button onClick={grant} className="bg-black text-white rounded-full px-4 text-[12px] font-bold">지급</button>
+      </div>
+    </div>
+    {msg && <div className="text-[12px] font-bold">{msg}</div>}
+  </div>;
+}
+
 // 연말 세액공제 체크 (연금저축 + IRP). 세율·한도는 2026년 기준 예시이며 세법 개정에 따라 달라질 수 있음.
 const PENSION_LIMIT = 6000000; // 연금저축 공제 한도
 const PENSION_IRP_LIMIT = 9000000; // 연금저축 + IRP 합산 공제 한도
@@ -484,8 +612,19 @@ export default function Page(){
 
   const snapInputs=(f)=>({carrier:f.carrier, phoneFee:f.phoneFee, dataUsage:f.dataUsage, ott:f.ott, ottAction:f.ottAction, loans:f.loans, deposits:f.deposits, pensions:f.pensions});
   const chgBadge=(keys)=> (savedInputs && keys.some(k=>JSON.stringify(form[k])!==JSON.stringify(savedInputs[k]))) ? <span className="ml-2 align-middle text-[10px] font-black text-white bg-[#7c3aed] px-2 py-0.5 rounded-full">변경됨</span> : null;
+  // 이전 진단과 항목별로 무엇이 바뀌었는지 (통신·OTT·대출·예금·연금)
+  const diffInputs = (prev, cur) => {
+    const labels = {carrier:"통신사", phoneFee:"통신 요금", dataUsage:"데이터 사용량", ott:"OTT 구독", loans:"대출", deposits:"예금", pensions:"연금"};
+    const show = (v) => Array.isArray(v) ? (v.length ? v.length + "건" : "없음") : (v === null || v === undefined || v === "") ? "없음" : (/^\d+$/.test(String(v)) ? formatComma(Number(v)) + "원" : String(v));
+    const out = [];
+    for(const k of Object.keys(labels)){
+      if(JSON.stringify(prev?.[k]) === JSON.stringify(cur?.[k])) continue;
+      out.push({label: labels[k], text: show(prev?.[k]) + " → " + show(cur?.[k])});
+    }
+    return out;
+  };
   const saveDiagnosis = async (r) => {
-    setChangeInfo({from: savedTotal, to: r.total});
+    setChangeInfo({from: savedTotal, to: r.total, items: savedInputs ? diffInputs(savedInputs, snapInputs(form)) : []});
     setSavedTotal(r.total);
     setSavedInputs(snapInputs(form));
     try{
@@ -790,6 +929,7 @@ export default function Page(){
             <div className="text-[11px] mt-1 opacity-80">친구가 이메일 인증과 첫 진단을 마쳐야 포인트가 적립됩니다</div>
             <button onClick={shareKakao} className="mt-3 w-full bg-black text-white rounded-full py-3 font-bold text-[14px]">친구에게 공유하기</button>
           </div>}
+          {changeInfo?.items?.length>0 && <div className="mb-3 rounded-2xl border px-4 py-3 text-[12px] space-y-1">{changeInfo.items.map(x=><div key={x.label}><b>{x.label}</b> {x.text}</div>)}</div>}
           {changeInfo && changeInfo.from!=null && changeInfo.from!==changeInfo.to && <div className="mb-3 rounded-2xl bg-[#f5f3ff] text-[#5b21b6] px-4 py-3 text-[13px] font-bold text-center">이전 절약 총액 {formatComma(changeInfo.from)}원 → 이번 {formatComma(changeInfo.to)}원 ({changeInfo.to>changeInfo.from?"+":"-"}{formatComma(Math.abs(changeInfo.to-changeInfo.from))}원)</div>}
           {profitBox(sumGain(result.details,false), sumGain(result.details,true), true)}
           {!canSeeFull && <div className="mt-2 rounded-2xl border-2 border-dashed border-black/20 p-5 text-center">
@@ -911,6 +1051,7 @@ export default function Page(){
         </div>}
 
         {tab==="my" && <div className="mt-8">
+          {auth && <MemberExtras email={auth.email}/>}
           {!auth ? <div className="text-center py-20"><div className="font-bold mt-2">로그인 필요</div><button onClick={()=>setShowAuth("signup")} className="mt-4 bg-black text-white rounded-full px-6 py-2">회원가입</button></div> :
           <div>
             <div className="flex items-center gap-4">
@@ -999,6 +1140,7 @@ export default function Page(){
           {!isAdmin ? <div className="text-center py-20"><div className="font-black">관리자만 접근 가능</div></div> :
           <div><button onClick={()=>setTab("my")} className="text-[12px] font-bold text-black/50 mb-2">← 설정으로</button>
           <h2 className="text-[26px] font-black">관리자 대시보드</h2>
+          <AdminExtras/>
           <div className="mt-4 border rounded-2xl p-4 space-y-2">
             <div className="font-black text-[14px]">관리자 2단계 인증</div>
             {otpNeeded && otpInfo.enabled && <div className="text-[12px] font-bold text-red-600">인증 앱의 6자리 코드를 입력해야 관리자 데이터를 볼 수 있습니다.</div>}
