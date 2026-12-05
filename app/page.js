@@ -234,7 +234,9 @@ function YearEndTaxCard(){
   const deduction = Math.round(total * rate);
   const room = PENSION_IRP_LIMIT - total;
   const roomBenefit = Math.round(room * rate);
-  const input = (v, set, ph) => <input value={v} onChange={e=>set(e.target.value)} inputMode="numeric" placeholder={ph} className="w-full bg-white border rounded-xl px-4 py-3 text-[14px]"/>;
+  // 입력하는 순간 숫자만 남기고 천단위 콤마를 붙인다
+  const comma = (raw) => { const d = String(raw).replace(/[^0-9]/g,""); return d ? Number(d).toLocaleString("ko-KR") : ""; };
+  const input = (v, set, ph) => <input value={v} onChange={e=>set(comma(e.target.value))} inputMode="numeric" placeholder={ph} className="w-full bg-white border rounded-xl px-4 py-3 text-[14px]"/>;
   return <div className="mt-4 border rounded-[24px] p-5 space-y-3">
     <div className="flex justify-between items-center"><div className="font-black text-[15px]">연말 세액공제 체크</div><div className="text-[11px] font-bold bg-black text-white px-2 py-0.5 rounded-full">연말까지 D-{dday}</div></div>
     <div className="text-[11px] text-black/50">올해 연금저축과 IRP에 낸 금액을 입력하면 예상 환급액을 보여드려요.</div>
