@@ -721,7 +721,7 @@ export default function Page(){
           {profitBox(sumGain(result.details,false), sumGain(result.details,true), true)}
           {!canSeeFull && <div className="mt-2 rounded-2xl border-2 border-dashed border-black/20 p-5 text-center">
             <div className="text-[14px] font-black">항목별 절감 내역과 상세 체크리스트</div>
-            <div className="text-[12px] text-black/50 mt-1">3,900포인트로 30일 동안 열람할 수 있어요 · 보유 {formatComma(points.balance)}포인트</div>
+            <div className="text-[12px] text-black/50 mt-1">3,900포인트로 30일 동안 열람할 수 있어요 · 보유 {formatComma(points.balance)}P</div>
             {points.balance>=3900
               ? <button onClick={unlockWithPoints} className="mt-3 w-full bg-black text-white rounded-full py-3 font-bold text-[14px]">3,900포인트로 열람하기</button>
               : <button onClick={shareKakao} className="mt-3 w-full bg-black text-white rounded-full py-3 font-bold text-[14px]">친구 추천하고 포인트 받기</button>}
@@ -815,8 +815,8 @@ export default function Page(){
             </div>
           </div>
           <div className="mt-6 grid grid-cols-2 gap-2">
-            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center"><div className="text-[20px] font-black">{formatComma(points.balance)}원</div><div className="text-[11px] text-black/50">사용 가능 포인트</div></div>
-            <div className="bg-gray-50 border rounded-2xl p-4 text-center"><div className="text-[20px] font-black">{formatComma(points.pending)}원</div><div className="text-[11px] text-black/50">적립 대기</div></div>
+            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center"><div className="text-[20px] font-black">{formatComma(points.balance)}P</div><div className="text-[11px] text-black/50">사용 가능 포인트</div></div>
+            <div className="bg-gray-50 border rounded-2xl p-4 text-center"><div className="text-[20px] font-black">{formatComma(points.pending)}P</div><div className="text-[11px] text-black/50">적립 대기</div></div>
           </div>
           <div className="mt-3 text-[11px] text-black/40 leading-relaxed">※ 포인트는 친구가 이메일 인증과 첫 진단을 마친 뒤 적립됩니다. 3,900포인트로 상세 리포트를 30일 동안 열람할 수 있습니다. 적립 포인트는 적립일부터 12개월 동안 유효합니다.</div>
           <div className="mt-8"><h3 className="font-black">추천 현황</h3>
@@ -830,7 +830,7 @@ export default function Page(){
               {points.items.length===0 ? <div className="text-[12px] text-black/40 py-4 text-center">아직 포인트 내역이 없어요</div> :
               points.items.map(it=><div key={it.id} className="border rounded-2xl p-4 flex justify-between items-center">
                 <div><div className="font-bold text-[13px]">{it.reason==="referral_referrer"?"친구 추천 적립":it.reason==="report_unlock"?"상세 리포트 열람":"추천 가입 혜택"}</div><div className="text-[11px] text-black/40">{String(it.created_at).slice(0,10)}{it.expires_at ? " · "+String(it.expires_at).slice(0,10)+"까지" : ""}</div></div>
-                <div className="text-right"><div className="font-black text-[14px]">+{formatComma(it.amount)}원</div><div className="text-[11px] text-black/40">{it.status==="confirmed"?"적립 완료":"대기"}</div></div>
+                <div className="text-right"><div className="font-black text-[14px]">+{formatComma(it.amount)}P</div><div className="text-[11px] text-black/40">{it.status==="confirmed"?"적립 완료":"대기"}</div></div>
               </div>)}
             </div>
           </div>
