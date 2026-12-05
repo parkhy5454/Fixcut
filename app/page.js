@@ -207,6 +207,8 @@ export default function Page(){
             dataUsage: inp.dataUsage || prev.dataUsage,
             ott: inp.ott || prev.ott,
             ottAction: inp.ottAction || prev.ottAction,
+            deposits: inp.deposits || prev.deposits,
+            pensions: inp.pensions || prev.pensions,
             loans: (inp.loans && inp.loans.length) ? inp.loans : prev.loans
           }));
         }
@@ -329,7 +331,7 @@ export default function Page(){
 
   const saveDiagnosis = async (r) => {
     try{
-      const res = await fetch("/api/save",{method:"POST",headers:{"Content-Type":"application/json", ...authHeaders()},body:JSON.stringify({name:form.name,phone:auth?.phone||"",email:auth?.email||"",total:r.total,details:r.details,inputs:{carrier:form.carrier,phoneFee:form.phoneFee,dataUsage:form.dataUsage,ott:form.ott,ottAction:form.ottAction,loans:form.loans}})});
+      const res = await fetch("/api/save",{method:"POST",headers:{"Content-Type":"application/json", ...authHeaders()},body:JSON.stringify({name:form.name,phone:auth?.phone||"",email:auth?.email||"",total:r.total,details:r.details,inputs:{carrier:form.carrier,phoneFee:form.phoneFee,dataUsage:form.dataUsage,ott:form.ott,ottAction:form.ottAction,loans:form.loans,deposits:form.deposits,pensions:form.pensions}})});
       const d = await res.json().catch(()=>({}));
       if(!res.ok){ alert(d.error || "진단 기록을 저장하지 못했습니다"); return; }
       if(!auth) alert("로그인하지 않아서 이 기록은 내 기록에 저장되지 않았어요");
