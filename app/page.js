@@ -677,6 +677,7 @@ export default function Page(){
           {auth && referralCode && <div className="mb-4 rounded-2xl bg-gradient-to-br from-amber-300 to-orange-400 p-4">
             <div className="text-[14px] font-black">친구 1명 추천하면 나도 친구도 3,900포인트</div>
             <div className="text-[12px] mt-1">포인트로 상세 리포트를 열람할 수 있어요 · 내 추천 코드 <b>{referralCode}</b></div>
+            <div className="text-[11px] mt-1 opacity-80">친구가 이메일 인증과 첫 진단을 마쳐야 포인트가 적립됩니다</div>
             <button onClick={shareKakao} className="mt-3 w-full bg-black text-white rounded-full py-3 font-bold text-[14px]">친구에게 공유하기</button>
           </div>}
           {changeInfo && changeInfo.from!=null && changeInfo.from!==changeInfo.to && <div className="mb-3 rounded-2xl bg-[#f5f3ff] text-[#5b21b6] px-4 py-3 text-[13px] font-bold text-center">이전 절약 총액 {formatComma(changeInfo.from)}원 → 이번 {formatComma(changeInfo.to)}원 ({changeInfo.to>changeInfo.from?"+":"-"}{formatComma(Math.abs(changeInfo.to-changeInfo.from))}원)</div>}
