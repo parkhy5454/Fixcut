@@ -273,6 +273,8 @@ export default function Page(){
       .catch(()=>setIsAdminUser(false));
   },[auth]);
   const isAdmin = isAdminUser;
+  const referralUnlocked = (points.referrals||[]).some(r=>r.done);
+  const canSeeFull = isAdmin || PAID_UNLOCK || referralUnlocked;
 
   const loadAdmin = () => {
     fetch("/api/admin/list", {headers: authHeaders()}).then(r=>r.json()).then(d=>setAdminData(prev=>({...prev, ...d}))).catch(()=>{});
@@ -665,12 +667,13 @@ export default function Page(){
         {tab==="saving" && <div className="mt-6">{!result ? <div className="text-center py-20"><div className="text-[14px] font-bold">진단 먼저 해주세요</div><button onClick={()=>{setTab("diag"); setStep(1);}} className="mt-4 bg-black text-white rounded-full px-6 py-2 text-[13px]">진단하기</button></div> : <div><h2 className="text-[26px] font-black">월 약 {formatComma(result.total)}원 절약 <span className="text-[13px] font-bold text-black/40">(추정)</span></h2><p className="text-[13px] text-black/50 mt-1">아래 방법으로 절약할 수 있어요</p>
           {changeInfo && changeInfo.from!=null && changeInfo.from!==changeInfo.to && <div className="mb-3 rounded-2xl bg-[#f5f3ff] text-[#5b21b6] px-4 py-3 text-[13px] font-bold text-center">이전 절약 총액 {formatComma(changeInfo.from)}원 → 이번 {formatComma(changeInfo.to)}원 ({changeInfo.to>changeInfo.from?"+":"-"}{formatComma(Math.abs(changeInfo.to-changeInfo.from))}원)</div>}
           {profitBox(sumGain(result.details,false), sumGain(result.details,true), true)}
-          {!(isAdmin||PAID_UNLOCK) && <div className="mt-2 rounded-2xl border-2 border-dashed border-black/20 p-5 text-center">
+          {!canSeeFull && <div className="mt-2 rounded-2xl border-2 border-dashed border-black/20 p-5 text-center">
             <div className="text-[14px] font-black">항목별 절감 내역과 상세 체크리스트</div>
-            <div className="text-[12px] text-black/50 mt-1">결제 후 전체 내용을 확인할 수 있어요</div>
-            <button disabled className="mt-3 w-full bg-black/10 text-black/40 rounded-full py-3 font-bold text-[14px]">3,000원 결제 (준비 중)</button>
+            <div className="text-[12px] text-black/50 mt-1">친구 1명이 가입 인증과 첫 진단을 마치면 무료로 볼 수 있어요</div>
+            <button onClick={()=>setTab("referral")} className="mt-3 w-full bg-black text-white rounded-full py-3 font-bold text-[14px]">친구 1명 추천하고 무료로 보기</button>
+            <button disabled className="mt-2 w-full bg-black/10 text-black/40 rounded-full py-3 font-bold text-[14px]">3,900원 바로 결제 (준비 중)</button>
           </div>}
-          {(isAdmin||PAID_UNLOCK) && <>
+          {canSeeFull && <>
           <button onClick={()=>setShowDetail(v=>!v)} className="w-full mb-3 bg-black/5 rounded-2xl py-3 text-[13px] font-bold">{showDetail?"상세 분석 접기 ▴":"상세 분석 보기 ▾"}</button>
           {showDetail && <div className="mb-4 space-y-3">
             <div className="text-[13px] font-black">실행 체크리스트</div>
