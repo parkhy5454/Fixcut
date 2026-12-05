@@ -86,6 +86,42 @@ const NAV = [
   {key:"my", label:"설정", color:"#64748B", icon:<><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1l2.1-2.1M17 7l2.1-2.1"/></>},
 ];
 
+
+// 연말 세액공제 체크 (연금저축 + IRP). 세율·한도는 2026년 기준 예시이며 세법 개정에 따라 달라질 수 있음.
+const PENSION_LIMIT = 6000000; // 연금저축 공제 한도
+const PENSION_IRP_LIMIT = 9000000; // 연금저축 + IRP 합산 공제 한도
+function YearEndTaxCard(){
+  const [pension,setPension]=useState("");
+  const [irp,setIrp]=useState("");
+  const [salary,setSalary]=useState("");
+  const num = (v) => Number(String(v).replace(/[^0-9]/g,"")) || 0;
+  const won = (x) => x.toLocaleString("ko-KR") + "원";
+  const now = new Date();
+  const yearEnd = new Date(now.getFullYear(), 11, 31, 23, 59, 59);
+  const dday = Math.max(0, Math.ceil((yearEnd - now) / 86400000));
+  const p = Math.min(num(pension), PENSION_LIMIT);
+  const total = Math.min(p + num(irp), PENSION_IRP_LIMIT);
+  const s = num(salary);
+  const rate = s === 0 ? 0 : (s <= 55000000 ? 0.165 : 0.132);
+  const deduction = Math.round(total * rate);
+  const room = PENSION_IRP_LIMIT - total;
+  const roomBenefit = Math.round(room * rate);
+  const input = (v, set, ph) => <input value={v} onChange={e=>set(e.target.value)} inputMode="numeric" placeholder={ph} className="w-full bg-white border rounded-xl px-4 py-3 text-[14px]"/>;
+  return <div className="mt-4 border rounded-[24px] p-5 space-y-3">
+    <div className="flex justify-between items-center"><div className="font-black text-[15px]">연말 세액공제 체크</div><div className="text-[11px] font-bold bg-black text-white px-2 py-0.5 rounded-full">연말까지 D-{dday}</div></div>
+    <div className="text-[11px] text-black/50">올해 연금저축과 IRP에 낸 금액을 입력하면 예상 환급액을 보여드려요.</div>
+    <div><div className="text-[11px] font-bold text-black/50 mb-1">올해 연금저축 납입액 (한도 600만원)</div>{input(pension, setPension, "예: 3000000")}</div>
+    <div><div className="text-[11px] font-bold text-black/50 mb-1">올해 IRP 납입액 (합산 한도 900만원)</div>{input(irp, setIrp, "예: 0")}</div>
+    <div><div className="text-[11px] font-bold text-black/50 mb-1">연간 총급여 (세율 구간 확인용)</div>{input(salary, setSalary, "예: 50000000")}</div>
+    {s > 0 && <div className="bg-black/5 rounded-2xl p-4 space-y-1">
+      <div className="text-[13px]">올해 공제 대상 <b>{won(total)}</b> · 예상 세액공제 <b>{won(deduction)}</b> ({rate===0.165?"16.5%":"13.2%"} 적용)</div>
+      {room > 0 ? <div className="text-[12px] text-black/60">남은 한도 {won(room)}을 12월 31일 전에 채우면 약 <b>{won(roomBenefit)}</b> 더 돌려받을 수 있어요.</div>
+        : <div className="text-[12px] text-black/60">올해 한도를 모두 채웠어요.</div>}
+    </div>}
+    <div className="text-[10px] text-black/40">참고용 계산입니다. 실제 공제는 연말정산 또는 납입 증명서 기준이며, 세율과 한도는 세법 개정에 따라 바뀔 수 있어 확인이 필요합니다.</div>
+  </div>;
+}
+
 export default function Page(){
   const [tab,setTab]=useState("home");
   const [auth,setAuth]=useState(null);
@@ -630,6 +666,7 @@ export default function Page(){
         {tab==="home" && <div className="mt-8">
           <div className="bg-black text-white rounded-[28px] p-7"><h1 className="text-[30px] font-black leading-[1.1]">매달 새는<br/>고정비 67만원,<br/><span className="text-violet-400">19.4만원 찾아드려요</span></h1><button onClick={()=>{setTab("diag"); setStep(1);}} className="mt-6 bg-white text-black rounded-full px-6 py-3.5 font-black w-full">무료 진단 시작하기</button></div>
           {auth && <div className="mt-4 bg-gradient-to-br from-amber-300 to-orange-400 rounded-[24px] p-5 flex justify-between items-center"><div><div className="text-[11px] font-black bg-black text-white px-2 py-0.5 rounded-full inline-block">친구 추천 이벤트</div><div className="font-black text-[16px] mt-2 leading-tight">친구 추천하면<br/>둘 다 3,900포인트 지급!</div><div className="text-[11px] mt-1 opacity-70">내 코드: {referralCode}</div></div><button onClick={()=>setTab("referral")} className="bg-black text-white rounded-full px-4 py-2.5 text-[12px] font-black">공유하기</button></div>}
+          <YearEndTaxCard/>
         </div>}
 
         {tab==="diag" && <div className="mt-6">
