@@ -285,7 +285,40 @@ export default function Page(){
     }catch(e){ setUnlockErr("네트워크 오류입니다. 다시 시도해 주세요"); }
   };
 
+  const [partners,setPartners]=useState([]);
+  const [pf,setPf]=useState({company:"",bizNo:"",email:"",price:""});
+  const [pErr,setPErr]=useState("");
+  const loadPartners = async () => {
+    try{ const r=await fetch("/api/admin/partners",{headers:authHeaders()}); const d=await r.json(); if(r.ok && d.ok) setPartners(d.partners||[]); }catch(e){}
+  };
+  const createPartner = async () => {
+    setPErr("");
+    try{
+      const r=await fetch("/api/admin/partners",{method:"POST",headers:{...authHeaders(),"Content-Type":"application/json"},body:JSON.stringify({company:pf.company,bizNo:pf.bizNo,email:pf.email,unitPrice:Number(pf.price||0)})});
+      const d=await r.json().catch(()=>({}));
+      if(!r.ok || !d.ok){ setPErr(d.error||"등록하지 못했습니다"); return; }
+      setPf({company:"",bizNo:"",email:"",price:""});
+      loadPartners();
+    }catch(e){ setPErr("네트워크 오류입니다. 다시 시도해 주세요"); }
+  };
+  const changePartner = async (pt, patch) => {
+    try{
+      const r=await fetch("/api/admin/partners",{method:"PATCH",headers:{...authHeaders(),"Content-Type":"application/json"},body:JSON.stringify({id:pt.id,...patch})});
+      const d=await r.json().catch(()=>({}));
+      if(!r.ok || !d.ok){ alert(d.error||"변경하지 못했습니다"); return; }
+      loadPartners();
+    }catch(e){ alert("네트워크 오류입니다"); }
+  };
+  const editPrice = (pt) => {
+    const v = window.prompt("새 리드 단가(원)", String(pt.unit_price));
+    if(v===null) return;
+    const n = Number(String(v).replace(/[^0-9]/g,""));
+    if(!v.trim() || Number.isNaN(n)) { alert("숫자로 입력해 주세요"); return; }
+    changePartner(pt, {unitPrice:n});
+  };
+
   const loadAdmin = () => {
+    loadPartners();
     fetch("/api/admin/list", {headers: authHeaders()}).then(r=>r.json()).then(d=>setAdminData(prev=>({...prev, ...d}))).catch(()=>{});
     fetch("/api/referral?all=1", {headers: authHeaders()}).then(r=>r.json()).then(d=>setAdminData(prev=>({...prev, referrals:d.referrals||[]}))).catch(()=>{});
   };
@@ -882,6 +915,28 @@ export default function Page(){
           {!isAdmin ? <div className="text-center py-20"><div className="font-black">관리자만 접근 가능</div></div> :
           <div><button onClick={()=>setTab("my")} className="text-[12px] font-bold text-black/50 mb-2">← 설정으로</button>
           <h2 className="text-[26px] font-black">관리자 대시보드</h2>
+          <div className="mt-6 border rounded-2xl p-4 space-y-2">
+            <div className="font-black text-[14px]">파트너 관리 (대출 리드)</div>
+            <div className="text-[11px] text-black/50">파트너는 관리자가 등록합니다. 일반 회원가입으로는 만들 수 없습니다.</div>
+            <input value={pf.company} onChange={e=>setPf({...pf,company:e.target.value})} placeholder="회사명" className="w-full bg-gray-50 border rounded-xl px-3 py-3 text-[16px]"/>
+            <input value={pf.bizNo} onChange={e=>setPf({...pf,bizNo:e.target.value.replace(/\D/g,"").slice(0,10)})} placeholder="사업자번호 10자리" inputMode="numeric" className="w-full bg-gray-50 border rounded-xl px-3 py-3 text-[16px]"/>
+            <input value={pf.email} onChange={e=>setPf({...pf,email:e.target.value})} placeholder="담당자 이메일" className="w-full bg-gray-50 border rounded-xl px-3 py-3 text-[16px]"/>
+            <input value={pf.price} onChange={e=>setPf({...pf,price:e.target.value.replace(/\D/g,"")})} placeholder="리드 1건 단가 (원)" inputMode="numeric" className="w-full bg-gray-50 border rounded-xl px-3 py-3 text-[16px]"/>
+            {pErr && <div className="text-[12px] text-red-500">{pErr}</div>}
+            <button onClick={createPartner} className="w-full bg-black text-white rounded-full py-3 font-bold text-[14px]">파트너 등록</button>
+            {partners.map(pt=>(
+              <div key={pt.id} className="border rounded-xl p-3 text-[12px] flex justify-between items-center gap-2">
+                <div className="min-w-0">
+                  <div className="font-bold">{pt.company} · {pt.status==="active"?"활성":"중지"}</div>
+                  <div className="text-black/50 break-all">{pt.contact_email} · 사업자 {pt.biz_no} · 단가 {formatComma(pt.unit_price)}원</div>
+                </div>
+                <div className="flex gap-1 shrink-0">
+                  <button onClick={()=>editPrice(pt)} className="border rounded-full px-2 py-1 font-bold">단가</button>
+                  <button onClick={()=>changePartner(pt,{status:pt.status==="active"?"paused":"active"})} className="border rounded-full px-2 py-1 font-bold">{pt.status==="active"?"중지":"재개"}</button>
+                </div>
+              </div>
+            ))}
+          </div>
           <div className="mt-6 border rounded-2xl p-4 space-y-2">
             <div className="font-black text-[14px]">비밀번호 초기화 (전화 문의용)</div>
             <div className="text-[12px] text-black/50">회원의 이름과 가입 휴대폰 번호가 맞는지 확인한 뒤 임시 비밀번호를 회원의 가입 이메일로 보냅니다. 회원은 다음 로그인 때 새 비밀번호를 설정해야 합니다. 모든 발급은 기록에 남습니다.</div>
