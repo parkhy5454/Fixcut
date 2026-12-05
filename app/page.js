@@ -12,6 +12,8 @@ const OTT_OPTIONS = {
   wavve:{},
   tving:{},
 };
+// 결제 연동 전까지 false. true로 바꾸면 모든 사용자가 전체 분석을 볼 수 있음 (관리자는 항상 전체 표시)
+const PAID_UNLOCK=false;
 // 항목 종류별 실행 단계 (체크리스트)
 const ACTION_STEPS={
   "통신":["통신사 앱에서 약정·할부 잔액 확인","알뜰폰 가입 후 번호이동 신청","개통 완료 후 기존 요금제 해지 확인"],
@@ -662,6 +664,12 @@ export default function Page(){
         {tab==="saving" && <div className="mt-6">{!result ? <div className="text-center py-20"><div className="text-[14px] font-bold">진단 먼저 해주세요</div><button onClick={()=>{setTab("diag"); setStep(1);}} className="mt-4 bg-black text-white rounded-full px-6 py-2 text-[13px]">진단하기</button></div> : <div><h2 className="text-[26px] font-black">월 약 {formatComma(result.total)}원 절약 <span className="text-[13px] font-bold text-black/40">(추정)</span></h2><p className="text-[13px] text-black/50 mt-1">아래 방법으로 절약할 수 있어요</p>
           {changeInfo && changeInfo.from!=null && changeInfo.from!==changeInfo.to && <div className="mb-3 rounded-2xl bg-[#f5f3ff] text-[#5b21b6] px-4 py-3 text-[13px] font-bold text-center">이전 절약 총액 {formatComma(changeInfo.from)}원 → 이번 {formatComma(changeInfo.to)}원 ({changeInfo.to>changeInfo.from?"+":"-"}{formatComma(Math.abs(changeInfo.to-changeInfo.from))}원)</div>}
           {profitBox(sumGain(result.details,false), sumGain(result.details,true), true)}
+          {!(isAdmin||PAID_UNLOCK) && <div className="mt-2 rounded-2xl border-2 border-dashed border-black/20 p-5 text-center">
+            <div className="text-[14px] font-black">항목별 절감 내역과 상세 체크리스트</div>
+            <div className="text-[12px] text-black/50 mt-1">결제 후 전체 내용을 확인할 수 있어요</div>
+            <button disabled className="mt-3 w-full bg-black/10 text-black/40 rounded-full py-3 font-bold text-[14px]">3,000원 결제 (준비 중)</button>
+          </div>}
+          {(isAdmin||PAID_UNLOCK) && <>
           <button onClick={()=>setShowDetail(v=>!v)} className="w-full mb-3 bg-black/5 rounded-2xl py-3 text-[13px] font-bold">{showDetail?"상세 분석 접기 ▴":"상세 분석 보기 ▾"}</button>
           {showDetail && <div className="mb-4 space-y-3">
             <div className="text-[13px] font-black">실행 체크리스트</div>
@@ -704,6 +712,7 @@ export default function Page(){
                 <button onClick={()=>setShowLoanRef(!showLoanRef)} className="mt-6 w-full border rounded-2xl py-3.5 font-bold text-[13px] flex justify-between items-center px-4 hover:bg-gray-50"><span>대출 금리 비교 <span className="text-[11px] text-black/40">(참고용, 절약액 미포함)</span></span><span className="text-black/40">{showLoanRef?"접기 ▲":"보기 ▼"}</span></button>
                 {showLoanRef && result.compare && result.compare.length>0 && <div className="mt-6"><div className="text-[13px] font-black">대출 금리 비교 <span className="text-[11px] font-bold text-black/40">(참고용, 절약액에는 포함 안 됨)</span></div><div className="mt-2 space-y-2">{result.compare.map((c,i)=><div key={i} className="border rounded-2xl p-3 text-[12px]"><div className="flex justify-between gap-2"><span className="font-bold">{c.kind} · 내 금리 {c.rate}%</span><span className="font-bold whitespace-nowrap">금감원 최저 {c.B}%</span></div><div className="text-black/50 mt-1">{c.text}</div>{c.special && <div className="text-black/40 mt-0.5">{c.special}</div>}</div>)}</div></div>}
                 {result.details.length===0 && <div className="text-center py-10 bg-gray-50 rounded-2xl mt-4"><div className="text-[13px] font-bold">절약할 항목이 없어요!</div><div className="text-[11px] text-black/40 mt-1">이미 알뜰하게 관리 중이시네요</div></div>}<div className="mt-4 text-[11px] text-black/40 leading-relaxed">※ 추정치입니다. 알뜰폰 요금은 데이터 15GB 이하 기준 19,900원(초과 29,700원), 대환 기준금리는 {result.benchText ?? "3.2%(고정값)"}로 가정하고, 대출 원금 전체를 금리 차이만큼 낮춘다고 계산했습니다. {result.asOf ? "금감원 공시 기준 "+result.asOf+", " : ""}실제 조건과 결과는 다를 수 있습니다.</div><div className="mt-2 text-[11px] text-black/40 leading-relaxed">대환 기준금리는 금융감독원 '금융상품 한눈에'의 주택담보·신용·전세자금대출 상품별 평균금리 중 최저값이며, 우대 조건이 적용된 상품을 포함합니다. 실제 적용 금리는 개인의 신용도, 담보, 조건에 따라 달라질 수 있습니다. 신용대출 금리는 CB사(NICE·KCB) 신용점수 구간별로 공시된 직전월 신규 취급 대출의 가중평균금리입니다.</div>
+          </>}
                 <div className="mt-6 bg-gray-50 rounded-2xl p-4"><div className="text-[11px] font-bold text-black/50">입력한 정보</div><div className="text-[12px] mt-2 space-y-1"><div>통신사: {form.carrier} / {formatComma(parseNumber(form.phoneFee))}원 / {form.dataUsage}GB</div><div>대출: {form.loans.length}건 {form.loans.map(l=> (l.institution||"대출")+" "+(l.amount?formatComma(parseNumber(l.amount))+"원 ":"")+ (l.rate?l.rate+"% ":"")).join(", ")}</div></div></div></div>}</div>}
 
         {tab==="records" && <div className="mt-6">
