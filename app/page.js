@@ -72,6 +72,9 @@ export default function Page(){
     loans:[{institution:"", amount:"30,000,000", rate:"4.8"}], deposits:[], pensions:[]
   });
   const [result,setResult]=useState(null);
+  const [savedInputs,setSavedInputs]=useState(null);
+  const [savedTotal,setSavedTotal]=useState(null);
+  const [changeInfo,setChangeInfo]=useState(null);
   const [adminData,setAdminData]=useState({users:[],savings:[],referrals:[]});
   const [editMode,setEditMode]=useState(false);
   const [rateInfo,setRateInfo]=useState(null);
@@ -198,19 +201,21 @@ export default function Page(){
         const latest = d.ok && d.savings && d.savings[0];
         if(!latest) return;
         setResult({total: latest.total, details: latest.details || []});
+        setSavedTotal(latest.total ?? null); setChangeInfo(null);
         const inp = latest.inputs;
         if(inp && inp.carrier){
-          setForm(prev=>({
-            ...prev,
+          const snap={
             carrier: inp.carrier,
-            phoneFee: inp.phoneFee || prev.phoneFee,
-            dataUsage: inp.dataUsage || prev.dataUsage,
-            ott: inp.ott || prev.ott,
-            ottAction: inp.ottAction || prev.ottAction,
-            deposits: inp.deposits || prev.deposits,
-            pensions: inp.pensions || prev.pensions,
-            loans: (inp.loans && inp.loans.length) ? inp.loans : prev.loans
-          }));
+            phoneFee: inp.phoneFee || "69,000",
+            dataUsage: inp.dataUsage || "11",
+            ott: inp.ott || {netflix:false,youtube:false,disney:false,wavve:false,tving:false},
+            ottAction: inp.ottAction || {netflix:"keep",youtube:"keep",disney:"keep",wavve:"keep",tving:"keep"},
+            loans: (inp.loans && inp.loans.length) ? inp.loans : [{institution:"", amount:"30,000,000", rate:"4.8"}],
+            deposits: inp.deposits || [],
+            pensions: inp.pensions || []
+          };
+          setForm(prev=>({...prev, ...snap}));
+          setSavedInputs(snap);
         }
       })
       .catch(()=>{});
@@ -329,7 +334,12 @@ export default function Page(){
     if(data.mustChange) setForcePw({tempPw:"", newPw:"", newPw2:""});
   };
 
+  const snapInputs=(f)=>({carrier:f.carrier, phoneFee:f.phoneFee, dataUsage:f.dataUsage, ott:f.ott, ottAction:f.ottAction, loans:f.loans, deposits:f.deposits, pensions:f.pensions});
+  const chgBadge=(keys)=> (savedInputs && keys.some(k=>JSON.stringify(form[k])!==JSON.stringify(savedInputs[k]))) ? <span className="ml-2 align-middle text-[10px] font-black text-white bg-[#7c3aed] px-2 py-0.5 rounded-full">변경됨</span> : null;
   const saveDiagnosis = async (r) => {
+    setChangeInfo({from: savedTotal, to: r.total});
+    setSavedTotal(r.total);
+    setSavedInputs(snapInputs(form));
     try{
       const res = await fetch("/api/save",{method:"POST",headers:{"Content-Type":"application/json", ...authHeaders()},body:JSON.stringify({name:form.name,phone:auth?.phone||"",email:auth?.email||"",total:r.total,details:r.details,inputs:{carrier:form.carrier,phoneFee:form.phoneFee,dataUsage:form.dataUsage,ott:form.ott,ottAction:form.ottAction,loans:form.loans,deposits:form.deposits,pensions:form.pensions}})});
       const d = await res.json().catch(()=>({}));
@@ -520,11 +530,11 @@ export default function Page(){
             <h2 className="text-[26px] font-black leading-tight">통신비 정보를<br/>입력해주세요</h2>
             <div className="mt-6 space-y-5">
               <div>
-                <div className="text-[12px] font-bold mb-2">통신사</div>
+                <div className="text-[12px] font-bold mb-2">통신사{chgBadge(["carrier"])}</div>
                 <div className="grid grid-cols-4 gap-2">{["SKT","KT","LGU+","알뜰폰"].map(c=><button key={c} onClick={()=>setForm({...form,carrier:c})} className={"py-3 rounded-xl border font-bold text-[14px] "+(form.carrier===c?"bg-black text-white border-black":"bg-white")}>{c}</button>)}</div>
               </div>
               <div>
-                <div className="text-[12px] font-bold mb-2">현재 요금제 금액</div>
+                <div className="text-[12px] font-bold mb-2">현재 요금제 금액{chgBadge(["phoneFee"])}</div>
                 <div className="relative">
                   <input value={form.phoneFee} onChange={e=>{const raw=e.target.value.replace(/[^0-9]/g,""); if(raw===""){setForm({...form,phoneFee:""}); return;} const num=Number(raw); setForm({...form,phoneFee:formatComma(num)});}} placeholder="69,000" inputMode="numeric" className="w-full bg-gray-50 border rounded-2xl px-5 py-4 pr-12 text-[18px] font-bold"/>
                   <span className="absolute right-5 top-1/2 -translate-y-1/2 text-[14px] font-bold text-black/40">원</span>
@@ -532,7 +542,7 @@ export default function Page(){
                 <div className="text-[11px] text-black/40 mt-1">숫자만 입력하면 천단위 자동 표시, 0까지 모두 삭제 가능</div>
               </div>
               <div>
-                <div className="text-[12px] font-bold mb-2">월 데이터 사용량</div>
+                <div className="text-[12px] font-bold mb-2">월 데이터 사용량{chgBadge(["dataUsage"])}</div>
                 <div className="relative">
                   <input value={form.dataUsage} onChange={e=>{const raw=e.target.value.replace(/[^0-9]/g,""); if(raw===""){setForm({...form,dataUsage:""}); return;} setForm({...form,dataUsage:raw});}} placeholder="11" inputMode="numeric" className="w-full bg-gray-50 border rounded-2xl px-5 py-4 pr-12 text-[18px] font-bold"/>
                   <span className="absolute right-5 top-1/2 -translate-y-1/2 text-[14px] font-bold text-black/40">GB</span>
@@ -542,7 +552,7 @@ export default function Page(){
             <div className="mt-6 flex gap-2"><button onClick={()=>setStep(1)} className="flex-1 bg-black/5 rounded-full py-4 font-bold">이전</button><button onClick={()=>setStep(3)} className="flex-[2] bg-black text-white rounded-full py-4 font-bold">다음</button></div>
           </div>}
 
-          {step===3 && <div className="mt-8"><h2 className="text-[26px] font-black">구독 중인 OTT</h2><p className="text-[13px] text-black/50 mt-1">해당하는 항목을 모두 선택하세요</p><div className="mt-6 space-y-2">{[
+          {step===3 && <div className="mt-8"><h2 className="text-[26px] font-black">구독 중인 OTT{chgBadge(["ott","ottAction"])}</h2><p className="text-[13px] text-black/50 mt-1">해당하는 항목을 모두 선택하세요</p><div className="mt-6 space-y-2">{[
             {key:"netflix",name:"넷플릭스",price:"17,000원"},
             {key:"youtube",name:"유튜브 프리미엄",price:"14,900원"},
             {key:"disney",name:"디즈니+",price:"9,900원"},
@@ -551,7 +561,7 @@ export default function Page(){
           ].map(k=><div key={k.key} className="space-y-2"><label className={"flex items-center justify-between p-4 border rounded-2xl cursor-pointer "+(form.ott[k.key]?"bg-black text-white border-black":"bg-white")}><div className="flex items-center gap-3"><input type="checkbox" checked={form.ott[k.key]} onChange={e=>setForm({...form,ott:{...form.ott,[k.key]:e.target.checked}})} className="w-5 h-5"/><span className="font-bold text-[14px]">{k.name}</span></div><span className={"text-[12px] "+(form.ott[k.key]?"text-white/60":"text-black/40")}>{k.price}</span></label>{form.ott[k.key] && <select value={(form.ottAction||{})[k.key]||"keep"} onChange={e=>setForm({...form,ottAction:{...(form.ottAction||{}),[k.key]:e.target.value}})} className="w-full border rounded-xl px-3 py-3 text-[16px] bg-white"><option value="keep">절감 방법 선택 (유지)</option><option value="cancel">해지 (월 전액 절약)</option>{Object.entries(OTT_OPTIONS[k.key]||{}).map(([id,o])=><option key={id} value={id}>{o.label}</option>)}</select>}</div>)}</div><div className="mt-6 flex gap-2"><button onClick={()=>setStep(2)} className="flex-1 bg-black/5 rounded-full py-4 font-bold">이전</button><button onClick={()=>setStep(4)} className="flex-[2] bg-black text-white rounded-full py-4 font-bold">다음</button></div></div>}
 
           {step===4 && <div className="mt-8">
-            <h2 className="text-[26px] font-black leading-tight">대출 정보를<br/>입력해주세요</h2>
+            <h2 className="text-[26px] font-black leading-tight">대출 정보를<br/>입력해주세요{chgBadge(["loans"])}</h2>
             <p className="text-[13px] text-black/50 mt-1">여러 건이면 + 버튼으로 추가 (없으면 비워두고 결과 보기)</p>
             <div className="mt-6 space-y-4">
               {form.loans.map((loan, idx)=>(
@@ -590,7 +600,7 @@ export default function Page(){
           </div>}
           {step===5 && <div className="mt-8">
             <div className="mt-8">
-              <h3 className="font-black text-[16px]">예금·적금 (선택)</h3>
+              <h3 className="font-black text-[16px]">예금·적금 (선택){chgBadge(["deposits"])}</h3>
               <p className="text-[12px] text-black/50 mt-1">가입 중인 예금·적금이 있으면 입력하세요. 금감원 기본금리 1위와 비교해 늘어나는 이자를 보여 줍니다.</p>
               {(form.deposits || []).map((dep, idx)=>(
                 <div key={idx} className="border rounded-2xl p-4 mt-3 space-y-2">
@@ -606,7 +616,7 @@ export default function Page(){
             <div className="mt-6 flex gap-2"><button onClick={()=>setStep(4)} className="flex-1 bg-black/5 rounded-full py-4 font-bold">이전</button><button onClick={()=>setStep(6)} className="flex-[2] bg-black text-white rounded-full py-4 font-bold">다음</button></div>
           </div>}
           {step===6 && <div className="mt-8">
-            <h2 className="text-[26px] font-black leading-tight">연금 정보를<br/>입력해주세요</h2>
+            <h2 className="text-[26px] font-black leading-tight">연금 정보를<br/>입력해주세요{chgBadge(["pensions"])}</h2>
             <p className="text-[13px] text-black/50 mt-1">연금저축이나 퇴직연금(IRP)에 가입해 있으면 입력하세요. 없으면 비워두고 결과 보기</p>
             <div className="mt-6 space-y-4">
               {(form.pensions || []).map((pen, idx)=>(
@@ -625,6 +635,7 @@ export default function Page(){
         </div>}
 
         {tab==="saving" && <div className="mt-6">{!result ? <div className="text-center py-20"><div className="text-[14px] font-bold">진단 먼저 해주세요</div><button onClick={()=>{setTab("diag"); setStep(1);}} className="mt-4 bg-black text-white rounded-full px-6 py-2 text-[13px]">진단하기</button></div> : <div><h2 className="text-[26px] font-black">월 약 {formatComma(result.total)}원 절약 <span className="text-[13px] font-bold text-black/40">(추정)</span></h2><p className="text-[13px] text-black/50 mt-1">아래 방법으로 절약할 수 있어요</p>
+          {changeInfo && changeInfo.from!=null && changeInfo.from!==changeInfo.to && <div className="mb-3 rounded-2xl bg-[#f5f3ff] text-[#5b21b6] px-4 py-3 text-[13px] font-bold text-center">이전 절약 총액 {formatComma(changeInfo.from)}원 → 이번 {formatComma(changeInfo.to)}원 ({changeInfo.to>changeInfo.from?"+":"-"}{formatComma(Math.abs(changeInfo.to-changeInfo.from))}원)</div>}
           {profitBox(sumGain(result.details,false), sumGain(result.details,true), true)}
           {(()=>{const G=["통신비","구독","대출","예/적금","연금"]; const map={통신:"통신비",OTT:"구독",담보:"대출",신용:"대출",전세:"대출",대출:"대출",예금:"예/적금",적금:"예/적금",연금:"연금"}; const sums={}; G.forEach(g=>sums[g]=0); result.details.forEach(d=>{const g=map[catOf(d)]; if(g) sums[g]+= d.gain? -d.save : d.save;}); return <div className="mt-4 grid grid-cols-5 gap-1 bg-black text-white rounded-2xl p-3 text-center">{G.map(g=><div key={g} className="min-w-0"><div className="text-[10px] text-white/60">{g}</div><div className="text-[11px] font-black mt-1 break-all">{(sums[g]? (sums[g]>0? "−":"+")+formatComma(Math.abs(sums[g]))+"원" : "-")}</div></div>)}</div>;})()}<div className="mt-6 space-y-3">{sortDetails(result.details).filter(d=>!d.gain).map((d,i)=><div key={i} className="border rounded-2xl p-4 flex justify-between items-start gap-3"><div className="min-w-0"><div className="flex items-center gap-2"><span className="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-black text-white">{catOf(d)}</span><span className="font-bold text-[14px]">{d.title}</span></div><div className="text-[11px] text-black/40 mt-1">{d.desc}</div></div><div className={"font-black text-[15px] whitespace-nowrap "+(d.gain?"text-emerald-600":"text-violet-600")}>{d.gain?"+":"−"}{formatComma(d.save)}원</div></div>)}{sumGain(result.details,false)>0 && <div className="flex justify-between items-center border-t pt-3 mt-1"><span className="font-bold text-[13px]">절감 합계</span><span className="font-black text-violet-600 text-[15px]">−{formatComma(sumGain(result.details,false))}원</span></div>}{sortDetails(result.details).filter(d=>d.gain).map((d,i)=><div key={i} className="border rounded-2xl p-4 flex justify-between items-start gap-3"><div className="min-w-0"><div className="flex items-center gap-2"><span className="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-black text-white">{catOf(d)}</span><span className="font-bold text-[14px]">{d.title}</span></div><div className="text-[11px] text-black/40 mt-1">{d.desc}</div></div><div className={"font-black text-[15px] whitespace-nowrap "+(d.gain?"text-emerald-600":"text-violet-600")}>{d.gain?"+":"−"}{formatComma(d.save)}원</div></div>)}{sumGain(result.details,true)>0 && <div className="flex justify-between items-center border-t pt-3 mt-1"><span className="font-bold text-[13px]">수익 합계</span><span className="font-black text-emerald-600 text-[15px]">+{formatComma(sumGain(result.details,true))}원</span></div>}{result.details.length>0 && <div className="flex justify-between items-center border-t pt-4 mt-2"><span className="font-black text-[14px]">전체 수익 (월)</span><span className="font-black text-emerald-600 text-[16px]">+{formatComma(sumGain(result.details,false)+sumGain(result.details,true))}원<span className="text-[10px] font-bold ml-1 text-black/50">(연 {formatComma((sumGain(result.details,false)+sumGain(result.details,true))*12)}원)</span></span></div>}</div><button onClick={()=>setShowRef(!showRef)} className="mt-6 w-full border rounded-2xl py-3.5 font-bold text-[13px] flex justify-between items-center px-4 hover:bg-gray-50"><span>참고 금리 (저축·연금 비교)</span><span className="text-black/40">{showRef?"접기 ▲":"보기 ▼"}</span></button>
           {showRef && (savingInfo.deposit?.baseTop || savingInfo.savings?.baseTop) && <div className="mt-6"><div className="text-[13px] font-black">저축 비교 <span className="text-[11px] font-bold text-black/40">(금감원 공시 기본금리 기준)</span></div>
