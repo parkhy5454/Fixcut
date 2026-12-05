@@ -674,6 +674,11 @@ export default function Page(){
         </div>}
 
         {tab==="saving" && <div className="mt-6">{!result ? <div className="text-center py-20"><div className="text-[14px] font-bold">진단 먼저 해주세요</div><button onClick={()=>{setTab("diag"); setStep(1);}} className="mt-4 bg-black text-white rounded-full px-6 py-2 text-[13px]">진단하기</button></div> : <div><h2 className="text-[26px] font-black">월 약 {formatComma(result.total)}원 절약 <span className="text-[13px] font-bold text-black/40">(추정)</span></h2><p className="text-[13px] text-black/50 mt-1">아래 방법으로 절약할 수 있어요</p>
+          {auth && referralCode && <div className="mb-4 rounded-2xl bg-gradient-to-br from-amber-300 to-orange-400 p-4">
+            <div className="text-[14px] font-black">친구 1명 추천하면 나도 친구도 3,900포인트</div>
+            <div className="text-[12px] mt-1">포인트로 상세 리포트를 열람할 수 있어요 · 내 추천 코드 <b>{referralCode}</b></div>
+            <button onClick={shareKakao} className="mt-3 w-full bg-black text-white rounded-full py-3 font-bold text-[14px]">친구에게 공유하기</button>
+          </div>}
           {changeInfo && changeInfo.from!=null && changeInfo.from!==changeInfo.to && <div className="mb-3 rounded-2xl bg-[#f5f3ff] text-[#5b21b6] px-4 py-3 text-[13px] font-bold text-center">이전 절약 총액 {formatComma(changeInfo.from)}원 → 이번 {formatComma(changeInfo.to)}원 ({changeInfo.to>changeInfo.from?"+":"-"}{formatComma(Math.abs(changeInfo.to-changeInfo.from))}원)</div>}
           {profitBox(sumGain(result.details,false), sumGain(result.details,true), true)}
           {!canSeeFull && <div className="mt-2 rounded-2xl border-2 border-dashed border-black/20 p-5 text-center">
@@ -681,7 +686,7 @@ export default function Page(){
             <div className="text-[12px] text-black/50 mt-1">3,900포인트로 30일 동안 열람할 수 있어요 · 보유 {formatComma(points.balance)}포인트</div>
             {points.balance>=3900
               ? <button onClick={unlockWithPoints} className="mt-3 w-full bg-black text-white rounded-full py-3 font-bold text-[14px]">3,900포인트로 열람하기</button>
-              : <button onClick={()=>setTab("referral")} className="mt-3 w-full bg-black text-white rounded-full py-3 font-bold text-[14px]">친구 추천하고 포인트 받기</button>}
+              : <button onClick={shareKakao} className="mt-3 w-full bg-black text-white rounded-full py-3 font-bold text-[14px]">친구 추천하고 포인트 받기</button>}
             {unlockErr && <div className="mt-2 text-[12px] text-red-500">{unlockErr}</div>}
             <button disabled className="mt-2 w-full bg-black/10 text-black/40 rounded-full py-3 font-bold text-[14px]">3,900원 바로 결제 (준비 중)</button>
           </div>}
