@@ -278,6 +278,10 @@ export default function Page(){
   },[auth]);
   const isAdmin = isAdminUser;
   const canSeeFull = isAdmin || PAID_UNLOCK || points.unlocked;
+  const focusEdit = () => setTimeout(() => {
+    const el = typeof document !== "undefined" ? document.getElementById("edit-profile") : null;
+    if(el) el.scrollIntoView({behavior:"smooth", block:"start"});
+  }, 60);
   const submitLead = async () => {
     setLeadMsg(""); setLeadBusy(true);
     try{
@@ -844,14 +848,14 @@ export default function Page(){
                 <div className="text-[12px] text-black/40">{auth.phone}</div>
                 {isAdmin && <button onClick={()=>{setTab("admin"); loadAdmin();}} className="mt-4 w-full border-2 border-red-200 rounded-2xl py-3.5 font-bold text-[13px] text-red-500 flex justify-between items-center px-4 hover:bg-red-50"><span>관리자 메뉴</span><span>▸</span></button>}
               </div>
-              <button onClick={()=>{setEditMode(!editMode); setEditForm({name:auth.name,phone:auth.phone,email:auth.email,password:"",newPassword:""});}} className="bg-black/5 px-4 py-2 rounded-full text-[12px] font-bold">{editMode?"닫기":"수정"}</button>
+              <button onClick={()=>{setEditMode(!editMode); setEditForm({name:auth.name,phone:auth.phone,email:auth.email,password:"",newPassword:""}); if(!editMode) focusEdit();}} className="bg-black/5 px-4 py-2 rounded-full text-[12px] font-bold">{editMode?"닫기":"수정"}</button>
             </div>
 
 
             <div className="mt-8"><h3 className="font-black text-[15px]">계정</h3>
               <div className="mt-3 border rounded-2xl divide-y">
-                <button onClick={()=>{setEditMode(true); setEditForm({name:auth.name,phone:auth.phone,email:auth.email,password:"",newPassword:""});}} className="w-full flex justify-between items-center px-4 py-3 text-[13px]"><span>내 정보 수정</span><span className="text-black/30">›</span></button>
-                <button onClick={()=>{setEditMode(true); setEditForm({name:auth.name,phone:auth.phone,email:auth.email,password:"",newPassword:""});}} className="w-full flex justify-between items-center px-4 py-3 text-[13px]"><span>비밀번호 변경</span><span className="text-black/30">›</span></button>
+                <button onClick={()=>{setEditMode(true); setEditForm({name:auth.name,phone:auth.phone,email:auth.email,password:"",newPassword:""}); focusEdit();}} className="w-full flex justify-between items-center px-4 py-3 text-[13px]"><span>내 정보 수정</span><span className="text-black/30">›</span></button>
+                <button onClick={()=>{setEditMode(true); setEditForm({name:auth.name,phone:auth.phone,email:auth.email,password:"",newPassword:""}); focusEdit();}} className="w-full flex justify-between items-center px-4 py-3 text-[13px]"><span>비밀번호 변경</span><span className="text-black/30">›</span></button>
                 <div className="w-full px-4 py-3 text-[13px]">
                   <div className="flex justify-between items-center"><span>이메일 인증</span><span className={auth.verified?"text-emerald-600 font-bold":"text-amber-600 font-bold"}>{auth.verified?"인증 완료":"인증 필요"}</span></div>
                   {!auth.verified && <div className="mt-1 text-[11px] text-black/50">인증해야 추천 포인트가 적립됩니다. 인증번호는 10분 동안 유효합니다.</div>}
@@ -904,7 +908,7 @@ export default function Page(){
               </div>
             </div>
 
-            {editMode && <div className="mt-6 bg-gray-50 rounded-[24px] p-6 border">
+            {editMode && <div id="edit-profile" className="mt-6 bg-gray-50 rounded-[24px] p-6 border scroll-mt-4">
               <h3 className="font-black text-[16px]">내 정보 수정</h3>
               <div className="mt-4 space-y-3">
                 <div><div className="text-[11px] font-bold text-black/50 mb-1">이름</div><input value={editForm.name} onChange={e=>setEditForm({...editForm,name:e.target.value})} className="w-full bg-white border rounded-xl px-4 py-3 text-[14px]"/></div>
