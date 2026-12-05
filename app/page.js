@@ -252,6 +252,9 @@ export default function Page(){
   // 포인트, 추천 코드, 추천 현황을 서버에서 불러온다
   const [points,setPoints]=useState({code:"",balance:0,pending:0,items:[],referrals:[],unlocked:false});
   const [unlockErr,setUnlockErr]=useState("");
+  const [leadConsent,setLeadConsent]=useState(false);
+  const [leadMsg,setLeadMsg]=useState("");
+  const [leadBusy,setLeadBusy]=useState(false);
   useEffect(()=>{
     if(!auth?.email){ setPoints({code:"",balance:0,pending:0,items:[],referrals:[]}); return; }
     fetch("/api/points?email="+encodeURIComponent(auth.email), {headers: authHeaders()})
@@ -275,6 +278,15 @@ export default function Page(){
   },[auth]);
   const isAdmin = isAdminUser;
   const canSeeFull = isAdmin || PAID_UNLOCK || points.unlocked;
+  const submitLead = async () => {
+    setLeadMsg(""); setLeadBusy(true);
+    try{
+      const r=await fetch("/api/leads",{method:"POST",headers:{"Content-Type":"application/json", ...authHeaders()},body:JSON.stringify({email:auth.email, consent:leadConsent, loans:form.loans.map(l=>({kind:l.kind, amount:parseNumber(l.amount), rate:parseFloat(l.rate)}))})});
+      const d=await r.json().catch(()=>({}));
+      setLeadMsg(d.ok ? d.message : (d.error||"신청하지 못했습니다"));
+    }catch(e){ setLeadMsg("네트워크 오류입니다. 다시 시도해 주세요"); }
+    setLeadBusy(false);
+  };
   const unlockWithPoints = async () => {
     setUnlockErr("");
     try{
@@ -286,20 +298,8 @@ export default function Page(){
   };
 
   const [partners,setPartners]=useState([]);
-  const [pf,setPf]=useState({company:"",bizNo:"",email:"",price:""});
-  const [pErr,setPErr]=useState("");
   const loadPartners = async () => {
     try{ const r=await fetch("/api/admin/partners",{headers:authHeaders()}); const d=await r.json(); if(r.ok && d.ok) setPartners(d.partners||[]); }catch(e){}
-  };
-  const createPartner = async () => {
-    setPErr("");
-    try{
-      const r=await fetch("/api/admin/partners",{method:"POST",headers:{...authHeaders(),"Content-Type":"application/json"},body:JSON.stringify({company:pf.company,bizNo:pf.bizNo,email:pf.email,unitPrice:Number(pf.price||0)})});
-      const d=await r.json().catch(()=>({}));
-      if(!r.ok || !d.ok){ setPErr(d.error||"등록하지 못했습니다"); return; }
-      setPf({company:"",bizNo:"",email:"",price:""});
-      loadPartners();
-    }catch(e){ setPErr("네트워크 오류입니다. 다시 시도해 주세요"); }
   };
   const changePartner = async (pt, patch) => {
     try{
@@ -768,6 +768,13 @@ export default function Page(){
                 {showLoanRef && result.compare && result.compare.length>0 && <div className="mt-6"><div className="text-[13px] font-black">대출 금리 비교 <span className="text-[11px] font-bold text-black/40">(참고용, 절약액에는 포함 안 됨)</span></div><div className="mt-2 space-y-2">{result.compare.map((c,i)=><div key={i} className="border rounded-2xl p-3 text-[12px]"><div className="flex justify-between gap-2"><span className="font-bold">{c.kind} · 내 금리 {c.rate}%</span><span className="font-bold whitespace-nowrap">금감원 최저 {c.B}%</span></div><div className="text-black/50 mt-1">{c.text}</div>{c.special && <div className="text-black/40 mt-0.5">{c.special}</div>}</div>)}</div></div>}
                 {result.details.length===0 && <div className="text-center py-10 bg-gray-50 rounded-2xl mt-4"><div className="text-[13px] font-bold">절약할 항목이 없어요!</div><div className="text-[11px] text-black/40 mt-1">이미 알뜰하게 관리 중이시네요</div></div>}<div className="mt-4 text-[11px] text-black/40 leading-relaxed">※ 추정치입니다. 알뜰폰 요금은 데이터 15GB 이하 기준 19,900원(초과 29,700원), 대환 기준금리는 {result.benchText ?? "3.2%(고정값)"}로 가정하고, 대출 원금 전체를 금리 차이만큼 낮춘다고 계산했습니다. {result.asOf ? "금감원 공시 기준 "+result.asOf+", " : ""}실제 조건과 결과는 다를 수 있습니다.</div><div className="mt-2 text-[11px] text-black/40 leading-relaxed">대환 기준금리는 금융감독원 '금융상품 한눈에'의 주택담보·신용·전세자금대출 상품별 평균금리 중 최저값이며, 우대 조건이 적용된 상품을 포함합니다. 실제 적용 금리는 개인의 신용도, 담보, 조건에 따라 달라질 수 있습니다. 신용대출 금리는 CB사(NICE·KCB) 신용점수 구간별로 공시된 직전월 신규 취급 대출의 가중평균금리입니다.</div>
           </>}
+                {auth && <div className="mt-4 rounded-2xl border p-4 space-y-2">
+                  <div className="text-[14px] font-black">대출 상담 신청</div>
+                  <div className="text-[12px] text-black/50">입력한 대출 조건의 금액·금리 구간이 대출 상담 파트너에게 익명으로 보이고, 파트너가 열람하면 이름과 연락처가 전달됩니다.</div>
+                  <label className="flex gap-2 items-start text-[12px]"><input type="checkbox" checked={leadConsent} onChange={e=>setLeadConsent(e.target.checked)} className="mt-0.5"/><span>이름·휴대폰 번호·이메일을 대출 상담 파트너에게 제공하는 데 동의합니다 (필수)</span></label>
+                  <button disabled={!leadConsent||leadBusy} onClick={submitLead} className="w-full bg-black text-white rounded-full py-3 font-bold text-[14px] disabled:opacity-30">상담 신청하기</button>
+                  {leadMsg && <div className="text-[12px] text-black/70">{leadMsg}</div>}
+                </div>}
                 <div className="mt-6 bg-gray-50 rounded-2xl p-4"><div className="text-[11px] font-bold text-black/50">입력한 정보</div><div className="text-[12px] mt-2 space-y-3"><div><div className="font-bold">통신사</div><div>{form.carrier} / {formatComma(parseNumber(form.phoneFee))}원 / {form.dataUsage}GB</div></div><div><div className="font-bold">구독 (OTT)</div><div>{Object.keys(form.ott).filter(k=>form.ott[k]).map(k=>OTT_NAMES[k]).join(", ") || "없음"}</div></div><div><div className="font-bold">대출 {form.loans.length}건</div>{form.loans.length>0 ? <ol className="list-decimal pl-5 mt-1 space-y-0.5">{form.loans.map((l,i)=><li key={i}>{l.institution||"대출"} {formatComma(parseNumber(l.amount))}원 {l.rate}%</li>)}</ol> : <div>없음</div>}</div><div><div className="font-bold">예금·적금 {(form.deposits||[]).length}건</div>{(form.deposits||[]).length>0 ? <ol className="list-decimal pl-5 mt-1 space-y-0.5">{form.deposits.map((d,i)=><li key={i}>{d.kind==="savings"?"적금":"예금"} · {d.institution||"기관"} {formatComma(parseNumber(d.amount))}원 {d.rate}%</li>)}</ol> : <div>없음</div>}</div><div><div className="font-bold">연금 {(form.pensions||[]).length}건</div>{(form.pensions||[]).length>0 ? <ol className="list-decimal pl-5 mt-1 space-y-0.5">{form.pensions.map((pn,i)=><li key={i}>{pn.kind==="savings"?"연금저축":pn.kind==="irp_safe"?"IRP 안전형":"IRP 위험형"} · {pn.company||pn.institution||"기관"} {formatComma(parseNumber(pn.amount))}원 {pn.rate}%</li>)}</ol> : <div>없음</div>}</div></div></div></div>}</div>}
 
         {tab==="records" && <div className="mt-6">
@@ -917,22 +924,26 @@ export default function Page(){
           <h2 className="text-[26px] font-black">관리자 대시보드</h2>
           <div className="mt-6 border rounded-2xl p-4 space-y-2">
             <div className="font-black text-[14px]">파트너 관리 (대출 리드)</div>
-            <div className="text-[11px] text-black/50">파트너는 관리자가 등록합니다. 일반 회원가입으로는 만들 수 없습니다.</div>
-            <input value={pf.company} onChange={e=>setPf({...pf,company:e.target.value})} placeholder="회사명" className="w-full bg-gray-50 border rounded-xl px-3 py-3 text-[16px]"/>
-            <input value={pf.bizNo} onChange={e=>setPf({...pf,bizNo:e.target.value.replace(/\D/g,"").slice(0,10)})} placeholder="사업자번호 10자리" inputMode="numeric" className="w-full bg-gray-50 border rounded-xl px-3 py-3 text-[16px]"/>
-            <input value={pf.email} onChange={e=>setPf({...pf,email:e.target.value})} placeholder="담당자 이메일" className="w-full bg-gray-50 border rounded-xl px-3 py-3 text-[16px]"/>
-            <input value={pf.price} onChange={e=>setPf({...pf,price:e.target.value.replace(/\D/g,"")})} placeholder="리드 1건 단가 (원)" inputMode="numeric" className="w-full bg-gray-50 border rounded-xl px-3 py-3 text-[16px]"/>
-            {pErr && <div className="text-[12px] text-red-500">{pErr}</div>}
-            <button onClick={createPartner} className="w-full bg-black text-white rounded-full py-3 font-bold text-[14px]">파트너 등록</button>
+            <div className="text-[11px] text-black/50">파트너가 직접 신청하면 여기에 나타납니다. 승인해야 파트너 로그인과 리드 열람이 가능합니다.</div>
+            {partners.length===0 && <div className="text-[12px] text-black/40">신청한 파트너가 없습니다</div>}
             {partners.map(pt=>(
-              <div key={pt.id} className="border rounded-xl p-3 text-[12px] flex justify-between items-center gap-2">
-                <div className="min-w-0">
-                  <div className="font-bold">{pt.company} · {pt.status==="active"?"활성":"중지"}</div>
-                  <div className="text-black/50 break-all">{pt.contact_email} · 사업자 {pt.biz_no} · 단가 {formatComma(pt.unit_price)}원</div>
+              <div key={pt.id} className="border rounded-xl p-3 text-[12px] space-y-2">
+                <div className="flex justify-between items-start gap-2">
+                  <div className="min-w-0">
+                    <div className="font-bold">{pt.company} · {pt.status==="pending"?"승인 대기":pt.status==="active"?"활성":pt.status==="paused"?"중지":"반려"}</div>
+                    <div className="text-black/50 break-all">{pt.contact_name} · {pt.contact_email} · 사업자 {pt.biz_no}</div>
+                    <div className="text-black/50">단가 {formatComma(pt.unit_price)}원 · 이번 달 열람 {pt.month_count}건 / {formatComma(pt.month_amount)}원</div>
+                  </div>
                 </div>
-                <div className="flex gap-1 shrink-0">
-                  <button onClick={()=>editPrice(pt)} className="border rounded-full px-2 py-1 font-bold">단가</button>
-                  <button onClick={()=>changePartner(pt,{status:pt.status==="active"?"paused":"active"})} className="border rounded-full px-2 py-1 font-bold">{pt.status==="active"?"중지":"재개"}</button>
+                <div className="flex gap-1 flex-wrap">
+                  {pt.status==="pending" && <>
+                    <button onClick={()=>changePartner(pt,{status:"active"})} className="bg-black text-white rounded-full px-3 py-1.5 font-bold">승인</button>
+                    <button onClick={()=>changePartner(pt,{status:"rejected"})} className="border rounded-full px-3 py-1.5 font-bold">반려</button>
+                  </>}
+                  {pt.status!=="pending" && pt.status!=="rejected" && <>
+                    <button onClick={()=>editPrice(pt)} className="border rounded-full px-3 py-1.5 font-bold">단가</button>
+                    <button onClick={()=>changePartner(pt,{status:pt.status==="active"?"paused":"active"})} className="border rounded-full px-3 py-1.5 font-bold">{pt.status==="active"?"중지":"재개"}</button>
+                  </>}
                 </div>
               </div>
             ))}
