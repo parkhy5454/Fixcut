@@ -4,6 +4,14 @@ import { useState, useEffect } from "react";
 
 // 고객 문의(관리자 전화) 번호. 정해지면 여기에 입력한다. 비워 두면 번호는 표시되지 않는다.
 const SUPPORT_PHONE = "";
+// OTT 절감 방법 (월 요금, 원). 예시값이므로 배포 전 각 서비스 공식 요금으로 확인·수정하세요.
+const OTT_OPTIONS = {
+  netflix:{lower:{label:"광고형 요금제로 변경", to:5500}},
+  youtube:{share:{label:"가족 요금제로 나눠 내기", to:5725}},
+  disney:{lower:{label:"광고형 요금제로 변경", to:5900}},
+  wavve:{},
+  tving:{},
+};
 
 const formatPhone = (value) => {
   const numbers = value.replace(/[^0-9]/g, "");
@@ -60,6 +68,7 @@ export default function Page(){
   const [form,setForm]=useState({
     name:"", carrier:"KT", phoneFee:"69,000", dataUsage:"11",
     ott:{netflix:false,youtube:false,disney:false,wavve:false,tving:false},
+    ottAction:{netflix:"keep",youtube:"keep",disney:"keep",wavve:"keep",tving:"keep"},
     loans:[{institution:"", amount:"30,000,000", rate:"4.8"}], deposits:[], pensions:[]
   });
   const [result,setResult]=useState(null);
@@ -197,6 +206,7 @@ export default function Page(){
             phoneFee: inp.phoneFee || prev.phoneFee,
             dataUsage: inp.dataUsage || prev.dataUsage,
             ott: inp.ott || prev.ott,
+            ottAction: inp.ottAction || prev.ottAction,
             loans: (inp.loans && inp.loans.length) ? inp.loans : prev.loans
           }));
         }
@@ -319,7 +329,7 @@ export default function Page(){
 
   const saveDiagnosis = async (r) => {
     try{
-      const res = await fetch("/api/save",{method:"POST",headers:{"Content-Type":"application/json", ...authHeaders()},body:JSON.stringify({name:form.name,phone:auth?.phone||"",email:auth?.email||"",total:r.total,details:r.details,inputs:{carrier:form.carrier,phoneFee:form.phoneFee,dataUsage:form.dataUsage,ott:form.ott,loans:form.loans}})});
+      const res = await fetch("/api/save",{method:"POST",headers:{"Content-Type":"application/json", ...authHeaders()},body:JSON.stringify({name:form.name,phone:auth?.phone||"",email:auth?.email||"",total:r.total,details:r.details,inputs:{carrier:form.carrier,phoneFee:form.phoneFee,dataUsage:form.dataUsage,ott:form.ott,ottAction:form.ottAction,loans:form.loans}})});
       const d = await res.json().catch(()=>({}));
       if(!res.ok){ alert(d.error || "진단 기록을 저장하지 못했습니다"); return; }
       if(!auth) alert("로그인하지 않아서 이 기록은 내 기록에 저장되지 않았어요");
@@ -396,7 +406,15 @@ export default function Page(){
     const fees={netflix:17000,youtube:14900,disney:9900,wavve:13900,tving:13900};
     const feeNames={netflix:"넷플릭스",youtube:"유튜브 프리미엄",disney:"디즈니+",wavve:"웨이브",tving:"티빙"};
     Object.keys(form.ott).forEach(k=>{
-      if(form.ott[k]){ t+=fees[k]; d.push({title:`${feeNames[k]} 공유/해지`,save:fees[k], desc:`${formatComma(fees[k])}원 절약`, cat:"OTT"}); }
+      if(!form.ott[k]) return;
+      const act=(form.ottAction||{})[k]||"keep";
+      const fee=fees[k];
+      let to=null, label=null;
+      if(act==="cancel"){ to=0; label="해지"; }
+      else if(act!=="keep" && OTT_OPTIONS[k]?.[act]){ to=OTT_OPTIONS[k][act].to; label=OTT_OPTIONS[k][act].label; }
+      if(to===null) return;
+      const sv=fee-to;
+      if(sv>0){ t+=sv; d.push({title:`${feeNames[k]} ${label}`, save:sv, desc:`월 ${formatComma(fee)}원 → ${formatComma(to)}원`, cat:"OTT"}); }
     });
     form.loans.forEach((loan, idx)=>{
       const amt = parseNumber(loan.amount);
@@ -528,7 +546,7 @@ export default function Page(){
             {key:"disney",name:"디즈니+",price:"9,900원"},
             {key:"tving",name:"티빙",price:"13,900원"},
             {key:"wavve",name:"웨이브",price:"13,900원"},
-          ].map(k=><label key={k.key} className={"flex items-center justify-between p-4 border rounded-2xl cursor-pointer "+(form.ott[k.key]?"bg-black text-white border-black":"bg-white")}><div className="flex items-center gap-3"><input type="checkbox" checked={form.ott[k.key]} onChange={e=>setForm({...form,ott:{...form.ott,[k.key]:e.target.checked}})} className="w-5 h-5"/><span className="font-bold text-[14px]">{k.name}</span></div><span className={"text-[12px] "+(form.ott[k.key]?"text-white/60":"text-black/40")}>{k.price}</span></label>)}</div><div className="mt-6 flex gap-2"><button onClick={()=>setStep(2)} className="flex-1 bg-black/5 rounded-full py-4 font-bold">이전</button><button onClick={()=>setStep(4)} className="flex-[2] bg-black text-white rounded-full py-4 font-bold">다음</button></div></div>}
+          ].map(k=><div key={k.key} className="space-y-2"><label className={"flex items-center justify-between p-4 border rounded-2xl cursor-pointer "+(form.ott[k.key]?"bg-black text-white border-black":"bg-white")}><div className="flex items-center gap-3"><input type="checkbox" checked={form.ott[k.key]} onChange={e=>setForm({...form,ott:{...form.ott,[k.key]:e.target.checked}})} className="w-5 h-5"/><span className="font-bold text-[14px]">{k.name}</span></div><span className={"text-[12px] "+(form.ott[k.key]?"text-white/60":"text-black/40")}>{k.price}</span></label>{form.ott[k.key] && <select value={(form.ottAction||{})[k.key]||"keep"} onChange={e=>setForm({...form,ottAction:{...(form.ottAction||{}),[k.key]:e.target.value}})} className="w-full border rounded-xl px-3 py-3 text-[16px] bg-white"><option value="keep">절감 방법 선택 (유지)</option><option value="cancel">해지 (월 전액 절약)</option>{Object.entries(OTT_OPTIONS[k.key]||{}).map(([id,o])=><option key={id} value={id}>{o.label}</option>)}</select>}</div>)}</div><div className="mt-6 flex gap-2"><button onClick={()=>setStep(2)} className="flex-1 bg-black/5 rounded-full py-4 font-bold">이전</button><button onClick={()=>setStep(4)} className="flex-[2] bg-black text-white rounded-full py-4 font-bold">다음</button></div></div>}
 
           {step===4 && <div className="mt-8">
             <h2 className="text-[26px] font-black leading-tight">대출 정보를<br/>입력해주세요</h2>
