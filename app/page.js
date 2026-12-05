@@ -800,7 +800,7 @@ export default function Page(){
         </div>}
 
         {tab==="referral" && <div className="mt-6">
-          <h2 className="text-[26px] font-black leading-tight">친구 추천하면<br/><span className="text-amber-500">둘 다 1만 포인트!</span></h2>
+          <h2 className="text-[26px] font-black leading-tight">친구 추천하면<br/><span className="text-amber-500">둘 다 3,900포인트!</span></h2>
           {!auth ? <div className="text-center py-16"><div className="font-bold">로그인이 필요해요</div><button onClick={()=>setShowAuth("login")} className="mt-4 bg-black text-white rounded-full px-6 py-2">로그인</button></div> : <>
           <div className="mt-6 bg-black text-white rounded-[24px] p-6">
             <div className="text-[11px] text-white/50">내 추천 코드</div>
@@ -818,7 +818,7 @@ export default function Page(){
             <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center"><div className="text-[20px] font-black">{formatComma(points.balance)}원</div><div className="text-[11px] text-black/50">사용 가능 포인트</div></div>
             <div className="bg-gray-50 border rounded-2xl p-4 text-center"><div className="text-[20px] font-black">{formatComma(points.pending)}원</div><div className="text-[11px] text-black/50">적립 대기</div></div>
           </div>
-          <div className="mt-3 text-[11px] text-black/40 leading-relaxed">※ 포인트는 본인 인증과 첫 진단을 마친 뒤 적립됩니다. 적립 포인트는 적립일부터 12개월 동안 유효하며, 사용처는 추후 안내됩니다.</div>
+          <div className="mt-3 text-[11px] text-black/40 leading-relaxed">※ 포인트는 친구가 이메일 인증과 첫 진단을 마친 뒤 적립됩니다. 3,900포인트로 상세 리포트를 30일 동안 열람할 수 있습니다. 적립 포인트는 적립일부터 12개월 동안 유효합니다.</div>
           <div className="mt-8"><h3 className="font-black">추천 현황</h3>
             <div className="mt-3 space-y-2">
               {points.referrals.length===0 ? <div className="text-center py-8 bg-gray-50 rounded-2xl"><div className="text-[13px] font-bold">아직 추천한 친구가 없어요</div><div className="text-[11px] text-black/40 mt-1">친구에게 링크를 공유해 보세요</div></div> :
