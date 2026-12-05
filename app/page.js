@@ -652,11 +652,18 @@ export default function Page(){
           {profitBox(sumGain(result.details,false), sumGain(result.details,true), true)}
           <button onClick={()=>setShowDetail(v=>!v)} className="w-full mb-3 bg-black/5 rounded-2xl py-3 text-[13px] font-bold">{showDetail?"상세 분석 접기 ▴":"상세 분석 보기 ▾"}</button>
           {showDetail && <div className="mb-4 space-y-3">
+            {(()=>{const items=(result.details||[]).filter(d=>!d.gain); const m=items.reduce((a,d)=>a+(d.save||0),0); return (
+              <div className="rounded-2xl bg-black text-white p-4">
+                <div className="text-[12px] text-white/60 font-bold">상세 분석 리포트</div>
+                <div className="mt-1 text-[16px] font-black">절감 항목 {items.length}개 · 월 {formatComma(m)}원</div>
+                <div className="text-[12px] text-white/70 mt-1">연간 약 {formatComma(m*12)}원 (현재 조건 1년 유지 가정)</div>
+                <div className="text-[11px] text-white/60 mt-2">절감액이 큰 순서대로 실행하는 것을 추천합니다.</div>
+              </div>)})()}
             {(result.details||[]).length===0 && <div className="text-center text-[13px] text-black/40 py-6">분석할 항목이 없습니다</div>}
-            {(result.details||[]).map((d,i)=>(
+            {[...(result.details||[])].sort((a,b)=>(b.save||0)-(a.save||0)).map((d,i)=>(
               <div key={i} className="border rounded-2xl p-4">
                 <div className="flex justify-between items-start gap-2">
-                  <div className="font-black text-[14px]">{d.title}</div>
+                  <div className="font-black text-[14px]"><span className="inline-block mr-2 text-[10px] font-black text-white bg-black px-2 py-0.5 rounded-full align-middle">{i+1}순위</span>{d.title}</div>
                   <div className={"font-black text-[14px] whitespace-nowrap "+(d.gain?"text-violet-600":"")}>{d.gain?"+":"−"}{formatComma(d.save||0)}원</div>
                 </div>
                 {d.desc && <div className="text-[12px] text-black/50 mt-1">{d.desc}</div>}
