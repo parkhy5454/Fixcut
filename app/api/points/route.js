@@ -24,7 +24,8 @@ export async function GET(req){
       SELECT r.id, r.referred_name, r.created_at,
         EXISTS(SELECT 1 FROM point_ledger p WHERE LOWER(p.email)=LOWER(r.referred_email) AND p.reason='referral_referee' AND p.status='confirmed') AS done
       FROM referrals r WHERE r.referrer_code=${code} ORDER BY r.id DESC LIMIT 100` : [];
-    return Response.json({ok:true, code, balance: bal[0].balance, pending: pend[0].pending, items, referrals});
+    const unl = await sql`SELECT EXISTS(SELECT 1 FROM point_ledger WHERE LOWER(email)=${email} AND reason='report_unlock' AND confirmed_at > NOW() - INTERVAL '30 days') AS ok`;
+    return Response.json({ok:true, code, balance: bal[0].balance, pending: pend[0].pending, items, referrals, unlocked: unl[0].ok === true});
   }catch(e){
     return Response.json({ok:false, error:"서버 오류가 발생했습니다"},{status:500});
   }

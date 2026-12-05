@@ -1,7 +1,7 @@
 import { randomBytes } from "crypto";
 import { migrateLegacyData } from "./crypto.js";
 
-export const REWARD = 10000;      // 적립 금액 (추천한 사람, 추천받은 사람 각각)
+export const REWARD = 3900;       // 적립 금액 (추천한 사람, 추천받은 사람 각각)
 export const EXPIRE_MONTHS = 12;  // 적립 포인트 유효기간
 
 export async function ensureTables(sql){

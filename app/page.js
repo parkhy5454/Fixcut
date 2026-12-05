@@ -250,14 +250,15 @@ export default function Page(){
   },[tab, auth, result]);
 
   // 포인트, 추천 코드, 추천 현황을 서버에서 불러온다
-  const [points,setPoints]=useState({code:"",balance:0,pending:0,items:[],referrals:[]});
+  const [points,setPoints]=useState({code:"",balance:0,pending:0,items:[],referrals:[],unlocked:false});
+  const [unlockErr,setUnlockErr]=useState("");
   useEffect(()=>{
     if(!auth?.email){ setPoints({code:"",balance:0,pending:0,items:[],referrals:[]}); return; }
     fetch("/api/points?email="+encodeURIComponent(auth.email), {headers: authHeaders()})
       .then(r=>r.json())
       .then(d=>{
         if(!d.ok) return;
-        setPoints({code:d.code||"", balance:d.balance||0, pending:d.pending||0, items:d.items||[], referrals:d.referrals||[]});
+        setPoints({unlocked:d.unlocked||false, code:d.code||"", balance:d.balance||0, pending:d.pending||0, items:d.items||[], referrals:d.referrals||[]});
         if(d.code) setReferralCode(d.code);
       })
       .catch(()=>{});
@@ -273,8 +274,16 @@ export default function Page(){
       .catch(()=>setIsAdminUser(false));
   },[auth]);
   const isAdmin = isAdminUser;
-  const referralUnlocked = (points.referrals||[]).some(r=>r.done);
-  const canSeeFull = isAdmin || PAID_UNLOCK || referralUnlocked;
+  const canSeeFull = isAdmin || PAID_UNLOCK || points.unlocked;
+  const unlockWithPoints = async () => {
+    setUnlockErr("");
+    try{
+      const r=await fetch("/api/points/unlock",{method:"POST",headers:{"Content-Type":"application/json", ...authHeaders()},body:JSON.stringify({email:auth.email})});
+      const data=await r.json();
+      if(!r.ok || !data.ok){ setUnlockErr(data.error||"열람에 실패했어요. 다시 시도해 주세요"); return; }
+      setPoints(p=>({...p, unlocked:true, balance:data.balance}));
+    }catch(e){ setUnlockErr("네트워크 오류입니다. 다시 시도해 주세요"); }
+  };
 
   const loadAdmin = () => {
     fetch("/api/admin/list", {headers: authHeaders()}).then(r=>r.json()).then(d=>setAdminData(prev=>({...prev, ...d}))).catch(()=>{});
@@ -547,7 +556,7 @@ export default function Page(){
 
         {tab==="home" && <div className="mt-8">
           <div className="bg-black text-white rounded-[28px] p-7"><h1 className="text-[30px] font-black leading-[1.1]">매달 새는<br/>고정비 67만원,<br/><span className="text-violet-400">19.4만원 찾아드려요</span></h1><button onClick={()=>{setTab("diag"); setStep(1);}} className="mt-6 bg-white text-black rounded-full px-6 py-3.5 font-black w-full">무료 진단 시작하기</button></div>
-          {auth && <div className="mt-4 bg-gradient-to-br from-amber-300 to-orange-400 rounded-[24px] p-5 flex justify-between items-center"><div><div className="text-[11px] font-black bg-black text-white px-2 py-0.5 rounded-full inline-block">친구 추천 이벤트</div><div className="font-black text-[16px] mt-2 leading-tight">친구 추천하면<br/>둘 다 1만원 지급!</div><div className="text-[11px] mt-1 opacity-70">내 코드: {referralCode}</div></div><button onClick={()=>setTab("referral")} className="bg-black text-white rounded-full px-4 py-2.5 text-[12px] font-black">공유하기</button></div>}
+          {auth && <div className="mt-4 bg-gradient-to-br from-amber-300 to-orange-400 rounded-[24px] p-5 flex justify-between items-center"><div><div className="text-[11px] font-black bg-black text-white px-2 py-0.5 rounded-full inline-block">친구 추천 이벤트</div><div className="font-black text-[16px] mt-2 leading-tight">친구 추천하면<br/>둘 다 3,900포인트 지급!</div><div className="text-[11px] mt-1 opacity-70">내 코드: {referralCode}</div></div><button onClick={()=>setTab("referral")} className="bg-black text-white rounded-full px-4 py-2.5 text-[12px] font-black">공유하기</button></div>}
         </div>}
 
         {tab==="diag" && <div className="mt-6">
@@ -669,8 +678,11 @@ export default function Page(){
           {profitBox(sumGain(result.details,false), sumGain(result.details,true), true)}
           {!canSeeFull && <div className="mt-2 rounded-2xl border-2 border-dashed border-black/20 p-5 text-center">
             <div className="text-[14px] font-black">항목별 절감 내역과 상세 체크리스트</div>
-            <div className="text-[12px] text-black/50 mt-1">친구 1명이 가입 인증과 첫 진단을 마치면 무료로 볼 수 있어요</div>
-            <button onClick={()=>setTab("referral")} className="mt-3 w-full bg-black text-white rounded-full py-3 font-bold text-[14px]">친구 1명 추천하고 무료로 보기</button>
+            <div className="text-[12px] text-black/50 mt-1">3,900포인트로 30일 동안 열람할 수 있어요 · 보유 {formatComma(points.balance)}포인트</div>
+            {points.balance>=3900
+              ? <button onClick={unlockWithPoints} className="mt-3 w-full bg-black text-white rounded-full py-3 font-bold text-[14px]">3,900포인트로 열람하기</button>
+              : <button onClick={()=>setTab("referral")} className="mt-3 w-full bg-black text-white rounded-full py-3 font-bold text-[14px]">친구 추천하고 포인트 받기</button>}
+            {unlockErr && <div className="mt-2 text-[12px] text-red-500">{unlockErr}</div>}
             <button disabled className="mt-2 w-full bg-black/10 text-black/40 rounded-full py-3 font-bold text-[14px]">3,900원 바로 결제 (준비 중)</button>
           </div>}
           {canSeeFull && <>
@@ -767,7 +779,7 @@ export default function Page(){
             <div className="mt-3 space-y-2">
               {points.items.length===0 ? <div className="text-[12px] text-black/40 py-4 text-center">아직 포인트 내역이 없어요</div> :
               points.items.map(it=><div key={it.id} className="border rounded-2xl p-4 flex justify-between items-center">
-                <div><div className="font-bold text-[13px]">{it.reason==="referral_referrer"?"친구 추천 적립":"추천 가입 혜택"}</div><div className="text-[11px] text-black/40">{String(it.created_at).slice(0,10)}{it.expires_at ? " · "+String(it.expires_at).slice(0,10)+"까지" : ""}</div></div>
+                <div><div className="font-bold text-[13px]">{it.reason==="referral_referrer"?"친구 추천 적립":it.reason==="report_unlock"?"상세 리포트 열람":"추천 가입 혜택"}</div><div className="text-[11px] text-black/40">{String(it.created_at).slice(0,10)}{it.expires_at ? " · "+String(it.expires_at).slice(0,10)+"까지" : ""}</div></div>
                 <div className="text-right"><div className="font-black text-[14px]">+{formatComma(it.amount)}원</div><div className="text-[11px] text-black/40">{it.status==="confirmed"?"적립 완료":"대기"}</div></div>
               </div>)}
             </div>
@@ -892,9 +904,9 @@ export default function Page(){
           {showAuth==="signup" && <><input value={authForm.name} onChange={e=>setAuthForm({...authForm,name:e.target.value})} placeholder="이름" className="w-full bg-gray-50 border rounded-2xl px-5 py-4"/><div><div className="text-[11px] font-bold text-black/50 mb-1">핸드폰 번호 (숫자만 입력)</div><input value={authForm.phone} onChange={e=>setAuthForm({...authForm,phone:formatPhone(e.target.value)})} inputMode="numeric" placeholder="010-1234-5678" className="w-full bg-gray-50 border rounded-2xl px-5 py-4"/></div></>}
           <input value={authForm.email} onChange={e=>setAuthForm({...authForm,email:e.target.value})} placeholder="이메일" className="w-full bg-gray-50 border rounded-2xl px-5 py-4"/>
           <input value={authForm.password} onChange={e=>setAuthForm({...authForm,password:e.target.value})} placeholder="비밀번호" type="password" className="w-full bg-gray-50 border rounded-2xl px-5 py-4"/>
-          {showAuth==="signup" && <div><div className="text-[11px] font-bold text-black/50 mb-1">친구 추천 코드 (선택)</div><input value={authForm.referralCode} onChange={e=>setAuthForm({...authForm,referralCode:e.target.value})} placeholder="추천 코드 있으면 입력" className="w-full bg-amber-50 border border-amber-200 rounded-2xl px-5 py-4 text-[14px]"/><div className="text-[10px] text-amber-600 mt-1">추천 코드 입력하면 1만원 혜택!</div></div>}
+          {showAuth==="signup" && <div><div className="text-[11px] font-bold text-black/50 mb-1">친구 추천 코드 (선택)</div><input value={authForm.referralCode} onChange={e=>setAuthForm({...authForm,referralCode:e.target.value})} placeholder="추천 코드 있으면 입력" className="w-full bg-amber-50 border border-amber-200 rounded-2xl px-5 py-4 text-[14px]"/><div className="text-[10px] text-amber-600 mt-1">추천 코드 입력하면 3,900포인트 혜택!</div></div>}
           {showAuth==="signup" && <label className="flex items-start gap-2 text-[12px] text-black/60"><input type="checkbox" checked={authForm.agree} onChange={e=>setAuthForm({...authForm,agree:e.target.checked})} className="mt-0.5"/><span>[필수] 이용약관 및 개인정보 처리방침에 동의합니다</span></label>}
-          <button onClick={submitAuth} className="w-full bg-black text-white rounded-full py-4 font-bold">{showAuth==="signup"?"가입하기 (1만원 혜택)":"로그인"}</button>
+          <button onClick={submitAuth} className="w-full bg-black text-white rounded-full py-4 font-bold">{showAuth==="signup"?"가입하기 (3,900포인트 혜택)":"로그인"}</button>
           {showAuth==="login" && <button onClick={()=>{setResetStep("request"); setResetEmail(authForm.email); setResetCode(""); setResetPw("");}} className="w-full text-[12px] text-black/50 underline">비밀번호를 잊으셨나요?</button>}{showAuth==="login" && <p className="text-center text-[11px] text-black/40">메일을 받을 수 없으면 관리자에게 전화해 임시 비밀번호를 받으세요{SUPPORT_PHONE ? " ("+SUPPORT_PHONE+")" : ""}</p>}
         </div>
       </div></div>}
