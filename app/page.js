@@ -104,6 +104,11 @@ export default function Page(){
   const [changeInfo,setChangeInfo]=useState(null);
   const [showDetail,setShowDetail]=useState(false);
   const [adminData,setAdminData]=useState({users:[],savings:[],referrals:[]});
+  const [otpInfo,setOtpInfo]=useState({enabled:false});
+  const [otpNeeded,setOtpNeeded]=useState(false);
+  const [otpSetup,setOtpSetup]=useState(null);
+  const [otpCode,setOtpCode]=useState("");
+  const [otpMsg,setOtpMsg]=useState("");
   const [editMode,setEditMode]=useState(false);
   const [rateInfo,setRateInfo]=useState(null);
   const [busiInfo,setBusiInfo]=useState(null);
@@ -209,6 +214,8 @@ export default function Page(){
       const h = {};
       if(t) h.Authorization = "Bearer " + t;
       if(a?.email) h["X-User-Email"] = a.email;
+      const o = localStorage.getItem("fixcut_otp");
+      if(o) h["X-Admin-Otp"] = o;
       return h;
     }catch(e){ return {}; }
   };
@@ -323,8 +330,37 @@ export default function Page(){
 
   const loadAdmin = () => {
     loadPartners();
-    fetch("/api/admin/list", {headers: authHeaders()}).then(r=>r.json()).then(d=>setAdminData(prev=>({...prev, ...d}))).catch(()=>{});
+    let hasOtp = false; try{ hasOtp = !!localStorage.getItem("fixcut_otp"); }catch(e){}
+    fetch("/api/admin/otp", {headers: authHeaders()}).then(r=>r.json()).then(d=>{ setOtpInfo({enabled: d.enabled===true}); if(d.enabled && !hasOtp) setOtpNeeded(true); }).catch(()=>{});
+    fetch("/api/admin/list", {headers: authHeaders()}).then(r=>{ if(r.status===403){ setOtpNeeded(true); return {}; } return r.json(); }).then(d=>setAdminData(prev=>({...prev, ...d}))).catch(()=>{});
     fetch("/api/referral?all=1", {headers: authHeaders()}).then(r=>r.json()).then(d=>setAdminData(prev=>({...prev, referrals:d.referrals||[]}))).catch(()=>{});
+  };
+
+  const otpCall = async (body) => {
+    setOtpMsg("");
+    try{
+      const r = await fetch("/api/admin/otp", {method:"POST", headers:{...authHeaders(), "Content-Type":"application/json"}, body: JSON.stringify(body)});
+      const d = await r.json();
+      if(!r.ok || !d.ok){ setOtpMsg(d.error || "처리하지 못했습니다"); return null; }
+      return d;
+    }catch(e){ setOtpMsg("네트워크 오류가 발생했습니다"); return null; }
+  };
+  const otpSetupStart = async () => {
+    const d = await otpCall({action:"setup"});
+    if(d) { setOtpSetup({secret:d.secret, uri:d.uri}); setOtpCode(""); }
+  };
+  const otpEnable = async () => {
+    const d = await otpCall({action:"enable", code: otpCode});
+    if(d){ try{ localStorage.setItem("fixcut_otp", d.otpToken); }catch(e){} setOtpSetup(null); setOtpCode(""); setOtpInfo({enabled:true}); setOtpMsg("2단계 인증이 켜졌습니다"); }
+  };
+  const otpVerify = async () => {
+    const d = await otpCall({action:"verify", code: otpCode});
+    if(d){ try{ localStorage.setItem("fixcut_otp", d.otpToken); }catch(e){} setOtpCode(""); setOtpNeeded(false); loadAdmin(); }
+  };
+  const otpDisable = async () => {
+    if(!window.confirm("2단계 인증을 끌까요? 인증 앱의 현재 코드가 필요합니다.")) return;
+    const d = await otpCall({action:"disable", code: otpCode});
+    if(d){ try{ localStorage.removeItem("fixcut_otp"); }catch(e){} setOtpCode(""); setOtpInfo({enabled:false}); setOtpMsg("2단계 인증을 껐습니다"); }
   };
 
   const handleUpdate = async () => {
@@ -588,7 +624,7 @@ export default function Page(){
       <div className="max-w-[480px] mx-auto px-5 py-5">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-2"><div className="w-7 h-7 bg-black rounded-lg flex items-center justify-center text-white font-black">F</div><span className="font-black">FIXCUT</span>{isAdmin && <span className="ml-1 text-[9px] bg-red-500 text-white px-2 py-0.5 rounded-full">ADMIN</span>}</div>
-          <div className="flex items-center gap-2">{auth ? <><span className="text-[12px] font-bold">{auth.name}님</span><button onClick={()=>{localStorage.removeItem("fixcut_auth"); localStorage.removeItem("fixcut_token"); setAuth(null); setMyRecords([]); setTab("home");}} className="text-[11px] bg-black/5 px-3 py-1 rounded-full">로그아웃</button></> : <><button onClick={()=>setShowAuth("login")} className="text-[12px] font-bold">로그인</button><button onClick={()=>setShowAuth("signup")} className="text-[12px] bg-black text-white px-4 py-1.5 rounded-full font-bold">회원가입</button></>}</div>
+          <div className="flex items-center gap-2">{auth ? <><span className="text-[12px] font-bold">{auth.name}님</span><button onClick={()=>{localStorage.removeItem("fixcut_auth"); localStorage.removeItem("fixcut_token"); localStorage.removeItem("fixcut_otp"); setAuth(null); setMyRecords([]); setTab("home");}} className="text-[11px] bg-black/5 px-3 py-1 rounded-full">로그아웃</button></> : <><button onClick={()=>setShowAuth("login")} className="text-[12px] font-bold">로그인</button><button onClick={()=>setShowAuth("signup")} className="text-[12px] bg-black text-white px-4 py-1.5 rounded-full font-bold">회원가입</button></>}</div>
         </div>
 
         {tab==="home" && <div className="mt-8">
@@ -880,7 +916,7 @@ export default function Page(){
                   </div>}
                 </div>
                 <button onClick={async()=>{ try{ const r=await fetch("/api/auth/export",{headers:authHeaders()}); if(!r.ok){ const d=await r.json().catch(()=>({})); alert(d.error||"내려받기에 실패했습니다"); return; } const blob=await r.blob(); const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download="fixcut-my-data.json"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); }catch(e){ alert("네트워크 오류입니다. 다시 시도해 주세요"); } }} className="w-full flex justify-between items-center px-4 py-3 text-[13px]"><span>내 정보 내려받기 (JSON)</span><span className="text-black/30">›</span></button>
-                <button onClick={()=>{localStorage.removeItem("fixcut_auth"); localStorage.removeItem("fixcut_token"); setAuth(null); setMyRecords([]); setTab("home");}} className="w-full flex justify-between items-center px-4 py-3 text-[13px]"><span>로그아웃</span><span className="text-black/30">›</span></button>
+                <button onClick={()=>{localStorage.removeItem("fixcut_auth"); localStorage.removeItem("fixcut_token"); localStorage.removeItem("fixcut_otp"); setAuth(null); setMyRecords([]); setTab("home");}} className="w-full flex justify-between items-center px-4 py-3 text-[13px]"><span>로그아웃</span><span className="text-black/30">›</span></button>
                 <button onClick={async()=>{
                 if(!confirm("정말 탈퇴하시겠어요?\n회원 정보와 진단 기록이 모두 삭제되며 되돌릴 수 없습니다.")) return;
                 const pw = prompt("확인을 위해 현재 비밀번호를 입력해 주세요");
@@ -890,7 +926,7 @@ export default function Page(){
                   const data = await res.json().catch(()=>({}));
                   if(!res.ok || !data.ok){ alert("탈퇴 실패: "+(data.error||"다시 시도해 주세요")); return; }
                 }catch(e){ alert("네트워크 오류로 탈퇴하지 못했습니다"); return; }
-                ["fixcut_auth","fixcut_token","fixcut_ref_code","fixcut_diag_form","fixcut_diag_result","fixcut_diag_step","fixcut_tab"].forEach(k=>localStorage.removeItem(k));
+                ["fixcut_auth","fixcut_token","fixcut_otp","fixcut_ref_code","fixcut_diag_form","fixcut_diag_result","fixcut_diag_step","fixcut_tab"].forEach(k=>localStorage.removeItem(k));
                 setAuth(null); setMyRecords([]); setResult(null); setEditMode(false); setTab("home");
                 alert("탈퇴가 완료되었습니다. 그동안 이용해 주셔서 감사합니다.");
               }} className="w-full flex justify-between items-center px-4 py-3 text-[13px] text-red-500"><span>회원 탈퇴</span><span>›</span></button>
@@ -926,6 +962,29 @@ export default function Page(){
           {!isAdmin ? <div className="text-center py-20"><div className="font-black">관리자만 접근 가능</div></div> :
           <div><button onClick={()=>setTab("my")} className="text-[12px] font-bold text-black/50 mb-2">← 설정으로</button>
           <h2 className="text-[26px] font-black">관리자 대시보드</h2>
+          <div className="mt-4 border rounded-2xl p-4 space-y-2">
+            <div className="font-black text-[14px]">관리자 2단계 인증</div>
+            {otpNeeded && otpInfo.enabled && <div className="text-[12px] font-bold text-red-600">인증 앱의 6자리 코드를 입력해야 관리자 데이터를 볼 수 있습니다.</div>}
+            {!otpInfo.enabled && !otpSetup && <div className="text-[11px] text-black/50">인증 앱(Google Authenticator 등)을 연결하면 관리자 로그인 후에도 코드를 한 번 더 확인합니다.</div>}
+            {!otpInfo.enabled && !otpSetup && <button onClick={otpSetupStart} className="w-full bg-black text-white rounded-full py-3 font-bold text-[13px]">2단계 인증 설정 시작</button>}
+            {otpSetup && <div className="space-y-2">
+              <div className="text-[12px]">인증 앱에 아래 키를 직접 입력하거나 링크로 여세요.</div>
+              <div className="font-mono text-[13px] break-all bg-black/5 rounded-xl p-3">{otpSetup.secret}</div>
+              <a href={otpSetup.uri} className="block text-center text-[12px] font-bold underline">모바일 인증 앱에서 열기</a>
+              <input value={otpCode} onChange={e=>setOtpCode(e.target.value.replace(/\D/g,"").slice(0,6))} inputMode="numeric" placeholder="앱에 표시된 6자리 코드" className="w-full bg-white border rounded-xl px-4 py-3 text-[14px]"/>
+              <button onClick={otpEnable} disabled={otpCode.length!==6} className="w-full bg-black text-white rounded-full py-3 font-bold text-[13px] disabled:opacity-40">코드 확인하고 켜기</button>
+            </div>}
+            {otpInfo.enabled && !otpNeeded && <div className="text-[11px] text-black/50">켜짐 · 로그인 후 12시간 동안 코드 확인이 유지됩니다.</div>}
+            {otpNeeded && otpInfo.enabled && <div className="space-y-2">
+              <input value={otpCode} onChange={e=>setOtpCode(e.target.value.replace(/\D/g,"").slice(0,6))} inputMode="numeric" placeholder="6자리 코드" className="w-full bg-white border rounded-xl px-4 py-3 text-[14px]"/>
+              <button onClick={otpVerify} disabled={otpCode.length!==6} className="w-full bg-black text-white rounded-full py-3 font-bold text-[13px] disabled:opacity-40">확인</button>
+            </div>}
+            {otpInfo.enabled && !otpNeeded && <div className="flex gap-2">
+              <input value={otpCode} onChange={e=>setOtpCode(e.target.value.replace(/\D/g,"").slice(0,6))} inputMode="numeric" placeholder="끄기 위한 코드" className="flex-1 bg-white border rounded-xl px-4 py-2 text-[13px]"/>
+              <button onClick={otpDisable} disabled={otpCode.length!==6} className="bg-black/5 rounded-full px-4 text-[12px] font-bold disabled:opacity-40">끄기</button>
+            </div>}
+            {otpMsg && <div className="text-[12px] font-bold">{otpMsg}</div>}
+          </div>
           <div className="mt-6 border rounded-2xl p-4 space-y-2">
             <div className="font-black text-[14px]">파트너 관리 (대출 리드)</div>
             <div className="text-[11px] text-black/50">파트너가 직접 신청하면 여기에 나타납니다. 승인해야 파트너 로그인과 리드 열람이 가능합니다.</div>
