@@ -952,17 +952,17 @@ export default function Page(){
           ].map(k=><div key={k.key} className="space-y-2"><label className={"flex items-center justify-between p-5 border rounded-2xl cursor-pointer "+(form.ott[k.key]?"bg-[#3D2C00] text-white border-black":"bg-white")}><div className="flex items-center gap-3"><input type="checkbox" checked={form.ott[k.key]} onChange={e=>setForm({...form,ott:{...form.ott,[k.key]:e.target.checked}})} className="w-6 h-6"/><span className="font-bold text-[16px]">{k.name}</span></div><span className={"text-[14px] "+(form.ott[k.key]?"text-white/70":"text-black/60")}>{k.price}</span></label>{form.ott[k.key] && <select value={(form.ottAction||{})[k.key]||"keep"} onChange={e=>setForm({...form,ottAction:{...(form.ottAction||{}),[k.key]:e.target.value}})} className="w-full border rounded-xl px-3 py-3 text-[16px] bg-white"><option value="keep">절감 방법 선택 (유지)</option><option value="cancel">해지 (월 전액 절약)</option>{Object.entries(OTT_OPTIONS[k.key]||{}).map(([id,o])=><option key={id} value={id}>{o.label}</option>)}</select>}</div>)}</div><div className="mt-6 flex gap-2"><button onClick={()=>setStep(2)} className="flex-1 bg-black/5 rounded-full py-4 font-bold">이전</button><button onClick={()=>setStep(4)} className="flex-[2] bg-[#3D2C00] text-white rounded-full py-4 font-bold">다음</button></div></div>}
 
           {step===4 && <div className="mt-8">
-            <h2 className="text-[26px] font-black leading-tight">대출 정보를<br/>입력해주세요{chgBadge(["loans"])}</h2>
-            <p className="text-[13px] text-black/70 mt-1">여러 건이면 + 버튼으로 추가 (없으면 비워두고 결과 보기)</p>
+            <h2 className="text-[26px] font-black leading-tight">대출 정보 입력{chgBadge(["loans"])}</h2>
+            <p className="text-[15px] text-black/70 mt-1">여러 건이면 + 버튼으로 추가 (없으면 비워두고 결과 보기)</p>
             <div className="mt-6 space-y-4">
               {form.loans.map((loan, idx)=>(
                 <div key={idx} className="bg-gray-50 border rounded-[20px] p-4 relative">
                   <div className="flex justify-between items-center mb-3">
-                    <div className="text-[12px] font-black bg-[#3D2C00] text-white px-3 py-1 rounded-full">대출 {idx+1}</div>
-                    {form.loans.length>1 && <button onClick={()=>{const newLoans=form.loans.filter((_,i)=>i!==idx); setForm({...form, loans:newLoans});}} className="text-[11px] bg-red-50 text-red-500 border border-red-200 px-3 py-1 rounded-full font-bold">삭제</button>}
+                    <div className="text-[14px] font-black bg-[#3D2C00] text-white px-3 py-1 rounded-full">대출 {idx+1}</div>
+                    {form.loans.length>1 && <button onClick={()=>{const newLoans=form.loans.filter((_,i)=>i!==idx); setForm({...form, loans:newLoans});}} className="text-[13px] bg-red-50 text-red-500 border border-red-200 px-3 py-1 rounded-full font-bold">삭제</button>}
                   </div>
                   <div className="space-y-3">
-                    <select value={loan.kind||""} onChange={e=>{const nl=[...form.loans]; nl[idx].kind=e.target.value; setForm({...form, loans:nl});}} className="w-full bg-white border rounded-xl px-4 py-3.5 text-[14px] font-bold">
+                    <select value={loan.kind||""} onChange={e=>{const nl=[...form.loans]; nl[idx].kind=e.target.value; setForm({...form, loans:nl});}} className="w-full bg-white border rounded-xl px-4 py-3.5 text-[16px] font-bold">
                       <option value="">대출 종류 선택</option>
                       <option value="mortgage">주택담보대출</option>
                       <option value="credit">신용대출</option>
@@ -970,45 +970,45 @@ export default function Page(){
                       <option value="business">개인사업자대출</option>
                       <option value="other">기타</option>
                     </select>
-                    {loan.kind==="credit" && <div className="space-y-2"><select value={loan.cb||""} onChange={e=>{const nl=[...form.loans]; nl[idx].cb=e.target.value; setForm({...form, loans:nl});}} className="w-full bg-white border rounded-xl px-4 py-3.5 text-[14px] font-bold"><option value="">CB 선택 (KCB / NICE)</option><option value="KCB">KCB</option><option value="NICE">NICE</option></select><input value={loan.score||""} onChange={e=>{const nl=[...form.loans]; nl[idx].score=e.target.value.replace(/[^0-9]/g,"").slice(0,4); setForm({...form, loans:nl});}} inputMode="numeric" placeholder="신용점수 (0~1000)" className="w-full bg-white border rounded-xl px-4 py-3.5 text-[14px] font-bold"/></div>}
+                    {loan.kind==="credit" && <div className="space-y-2"><select value={loan.cb||""} onChange={e=>{const nl=[...form.loans]; nl[idx].cb=e.target.value; setForm({...form, loans:nl});}} className="w-full bg-white border rounded-xl px-4 py-3.5 text-[16px] font-bold"><option value="">CB 선택 (KCB / NICE)</option><option value="KCB">KCB</option><option value="NICE">NICE</option></select><input value={loan.score||""} onChange={e=>{const nl=[...form.loans]; nl[idx].score=e.target.value.replace(/[^0-9]/g,"").slice(0,4); setForm({...form, loans:nl});}} inputMode="numeric" placeholder="신용점수 (0~1000)" className="w-full bg-white border rounded-xl px-4 py-3.5 text-[16px] font-bold"/></div>}
                     {instField(loan, ["KB국민은행","신한은행","우리은행","하나은행","NH농협","카카오뱅크","토스뱅크","케이뱅크","기타 은행","카드론/캐피탈"], patch=>{const nl=[...form.loans]; nl[idx]={...nl[idx], ...patch}; setForm({...form, loans:nl});})}
                     <div className="grid grid-cols-2 gap-2 min-w-0">
                       <div className="relative min-w-0">
-                        <input value={loan.amount} onChange={e=>{const raw=e.target.value.replace(/[^0-9]/g,""); const nl=[...form.loans]; if(raw===""){nl[idx].amount="";} else {nl[idx].amount=formatComma(Number(raw));} setForm({...form, loans:nl});}} placeholder="30,000,000" inputMode="numeric" className="w-full bg-white border rounded-xl px-4 py-3.5 pr-8 text-[14px] font-bold"/>
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-black/60">원</span>
+                        <input value={loan.amount} onChange={e=>{const raw=e.target.value.replace(/[^0-9]/g,""); const nl=[...form.loans]; if(raw===""){nl[idx].amount="";} else {nl[idx].amount=formatComma(Number(raw));} setForm({...form, loans:nl});}} placeholder="30,000,000" inputMode="numeric" className="w-full bg-white border rounded-xl px-4 py-3.5 pr-8 text-[16px] font-bold"/>
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[13px] font-bold text-black/60">원</span>
                       </div>
                       <div className="relative min-w-0">
-                        <input value={loan.rate} onChange={e=>{let v=e.target.value.replace(/[^0-9.]/g,""); const parts=v.split("."); if(parts.length>2) v=parts[0]+"."+parts.slice(1).join(""); const nl=[...form.loans]; nl[idx].rate=v; setForm({...form, loans:nl});}} placeholder="4.8" inputMode="decimal" className="w-full bg-white border rounded-xl px-4 py-3.5 pr-8 text-[14px] font-bold"/>
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-black/60">%</span>
+                        <input value={loan.rate} onChange={e=>{let v=e.target.value.replace(/[^0-9.]/g,""); const parts=v.split("."); if(parts.length>2) v=parts[0]+"."+parts.slice(1).join(""); const nl=[...form.loans]; nl[idx].rate=v; setForm({...form, loans:nl});}} placeholder="4.8" inputMode="decimal" className="w-full bg-white border rounded-xl px-4 py-3.5 pr-8 text-[16px] font-bold"/>
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[13px] font-bold text-black/60">%</span>
                       </div>
                     </div>
                   </div>
                 </div>
               ))}
-              <button onClick={()=>setForm({...form, loans:[...form.loans, {institution:"", amount:"", rate:""}]})} className="w-full border-2 border-dashed rounded-2xl py-4 font-bold text-[14px] text-black/70 hover:bg-gray-50">+ 대출 추가하기</button>
+              <button onClick={()=>setForm({...form, loans:[...form.loans, {institution:"", amount:"", rate:""}]})} className="w-full border-2 border-dashed rounded-2xl py-4 font-bold text-[16px] text-black/70 hover:bg-gray-50">+ 대출 추가하기</button>
             </div>
             <div className="mt-6 flex gap-2"><button onClick={()=>setStep(3)} className="flex-1 bg-black/5 rounded-full py-4 font-bold">이전</button><button onClick={()=>{if(form.loans.some(l=>(!l.kind && (l.amount || l.rate)) || (l.kind==="credit" && (l.score===""||l.score===undefined||!l.cb)))){alert("대출 종류를 선택해 주세요. 신용대출은 신용점수와 CB(KCB/NICE)도 입력해 주세요"); return;} setStep(5);}} className="flex-[2] bg-[#3D2C00] text-white rounded-full py-4 font-bold">다음</button></div>
           </div>}
           {step===5 && <div className="mt-8">
             <div className="mt-8">
               <h3 className="font-black text-[16px]">예금·적금 (선택){chgBadge(["deposits"])}</h3>
-              <p className="text-[12px] text-black/70 mt-1">가입 중인 예금·적금이 있으면 입력하세요. 금감원 기본금리 1위와 비교해 늘어나는 이자를 보여 줍니다.</p>
+              <p className="text-[14px] text-black/70 mt-1">가입 중인 예금·적금이 있으면 입력하세요. 금감원 기본금리 1위와 비교해 늘어나는 이자를 보여 줍니다.</p>
               {(form.deposits || []).map((dep, idx)=>(
                 <div key={idx} className="border rounded-2xl p-4 mt-3 space-y-2">
-                  <div className="flex justify-between items-center"><span className="text-[12px] font-bold text-black/70">예금·적금 {idx+1}</span><button onClick={()=>setForm({...form, deposits:(form.deposits||[]).filter((_,i)=>i!==idx)})} className="text-[11px] bg-red-50 text-red-500 border border-red-100 rounded-full px-3 py-1">삭제</button></div>
-                  <select value={dep.kind||""} onChange={e=>{const nd=[...(form.deposits||[])]; nd[idx]={...nd[idx], kind:e.target.value}; setForm({...form, deposits:nd});}} className="w-full bg-white border rounded-xl px-4 py-3.5 text-[14px] font-bold"><option value="">종류 선택</option><option value="deposit">정기예금</option><option value="savings">적금</option></select>
+                  <div className="flex justify-between items-center"><span className="text-[14px] font-bold text-black/70">예금·적금 {idx+1}</span><button onClick={()=>setForm({...form, deposits:(form.deposits||[]).filter((_,i)=>i!==idx)})} className="text-[13px] bg-red-50 text-red-500 border border-red-100 rounded-full px-3 py-1">삭제</button></div>
+                  <select value={dep.kind||""} onChange={e=>{const nd=[...(form.deposits||[])]; nd[idx]={...nd[idx], kind:e.target.value}; setForm({...form, deposits:nd});}} className="w-full bg-white border rounded-xl px-4 py-3.5 text-[16px] font-bold"><option value="">종류 선택</option><option value="deposit">정기예금</option><option value="savings">적금</option></select>
                   {instField(dep, depInstList(dep.kind), patch=>{const nd=[...(form.deposits||[])]; nd[idx]={...nd[idx], ...patch}; setForm({...form, deposits:nd});})}
-                  <input value={dep.amount||""} onChange={e=>{const raw=e.target.value.replace(/[^0-9]/g,""); const nd=[...(form.deposits||[])]; nd[idx]={...nd[idx], amount: raw===""?"":formatComma(Number(raw))}; setForm({...form, deposits:nd});}} inputMode="numeric" placeholder="예금 잔액 또는 월 납입금 (원)" className="w-full bg-white border rounded-xl px-4 py-3.5 text-[14px] font-bold"/>
-                  <input value={dep.rate||""} onChange={e=>{let v=e.target.value.replace(/[^0-9.]/g,""); const parts=v.split("."); if(parts.length>2) v=parts[0]+"."+parts.slice(1).join(""); const nd=[...(form.deposits||[])]; nd[idx]={...nd[idx], rate:v}; setForm({...form, deposits:nd});}} inputMode="decimal" placeholder="현재 금리 (%)" className="w-full bg-white border rounded-xl px-4 py-3.5 text-[14px] font-bold"/>
+                  <input value={dep.amount||""} onChange={e=>{const raw=e.target.value.replace(/[^0-9]/g,""); const nd=[...(form.deposits||[])]; nd[idx]={...nd[idx], amount: raw===""?"":formatComma(Number(raw))}; setForm({...form, deposits:nd});}} inputMode="numeric" placeholder="예금 잔액 또는 월 납입금 (원)" className="w-full bg-white border rounded-xl px-4 py-3.5 text-[16px] font-bold"/>
+                  <input value={dep.rate||""} onChange={e=>{let v=e.target.value.replace(/[^0-9.]/g,""); const parts=v.split("."); if(parts.length>2) v=parts[0]+"."+parts.slice(1).join(""); const nd=[...(form.deposits||[])]; nd[idx]={...nd[idx], rate:v}; setForm({...form, deposits:nd});}} inputMode="decimal" placeholder="현재 금리 (%)" className="w-full bg-white border rounded-xl px-4 py-3.5 text-[16px] font-bold"/>
                 </div>
               ))}
-              <button onClick={()=>setForm({...form, deposits:[...(form.deposits||[]), {kind:"", amount:"", rate:""}]})} className="w-full border-2 border-dashed rounded-2xl py-4 font-bold text-[14px] text-black/70 hover:bg-gray-50 mt-3">+ 예금·적금 추가하기</button>
+              <button onClick={()=>setForm({...form, deposits:[...(form.deposits||[]), {kind:"", amount:"", rate:""}]})} className="w-full border-2 border-dashed rounded-2xl py-4 font-bold text-[16px] text-black/70 hover:bg-gray-50 mt-3">+ 예금·적금 추가하기</button>
             </div>
             <div className="mt-6 flex gap-2"><button onClick={()=>setStep(4)} className="flex-1 bg-black/5 rounded-full py-4 font-bold">이전</button><button onClick={()=>setStep(6)} className="flex-[2] bg-[#3D2C00] text-white rounded-full py-4 font-bold">다음</button></div>
           </div>}
           {step===6 && <div className="mt-8">
             <h2 className="text-[26px] font-black leading-tight">연금 정보를<br/>입력해주세요{chgBadge(["pensions"])}</h2>
-            <p className="text-[13px] text-black/70 mt-1">연금저축이나 퇴직연금(IRP)에 가입해 있으면 입력하세요. 없으면 비워두고 결과 보기</p>
+            <p className="text-[15px] text-black/70 mt-1">연금저축이나 퇴직연금(IRP)에 가입해 있으면 입력하세요. 없으면 비워두고 결과 보기</p>
             <div className="mt-6 space-y-4">
               {(form.pensions || []).map((pen, idx)=>(
                 <div key={idx} className="border rounded-2xl p-4 space-y-2">
