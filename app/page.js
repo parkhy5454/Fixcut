@@ -1008,7 +1008,7 @@ export default function Page(){
           </div>}
           {step===6 && <div className="mt-8">
             <h2 className="text-[26px] font-black leading-tight">연금 정보 입력{chgBadge(["pensions"])}</h2>
-            <p className="text-[16px] text-black/70 mt-1">연금저축이나 퇴직연금(IRP)에 가입해 있으면 입력하세요. 없으면 비워두고 결과 보기</p>
+            <p className="text-[16px] text-black/70 mt-1">연금저축이나 퇴직연금(IRP)에 가입해 있으면 입력하세요.</p>
             <div className="mt-6 space-y-4">
               {(form.pensions || []).map((pen, idx)=>(
                 <div key={idx} className="border rounded-2xl p-4 space-y-2">
