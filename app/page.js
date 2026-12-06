@@ -325,7 +325,6 @@ function YearEndTaxCard(){
   const input = (v, set, ph) => <input value={v} onChange={e=>set(comma(e.target.value))} inputMode="numeric" placeholder={ph} className="w-full bg-white border rounded-xl px-4 py-3 text-[14px]"/>;
   return <div className="mt-4 border rounded-[24px] p-5 space-y-3">
     <div className="flex justify-between items-center"><div className="font-black text-[15px]">연말 세액공제 체크</div><div className="text-[11px] font-bold bg-[#3D2C00] text-white px-2 py-0.5 rounded-full">연말까지 D-{dday}</div></div>
-    <div className="text-[11px] text-black/70">올해 연금저축과 IRP에 낸 금액을 입력하면 예상 환급액을 보여드려요.</div>
     <div><div className="text-[11px] font-bold text-black/70 mb-1">올해 연금저축 납입액 (한도 600만원)</div>{input(pension, setPension, "예: 3000000")}</div>
     <div><div className="text-[11px] font-bold text-black/70 mb-1">올해 IRP 납입액 (합산 한도 900만원)</div>{input(irp, setIrp, "예: 0")}</div>
     <div><div className="text-[11px] font-bold text-black/70 mb-1">연간 총급여 (세율 구간 확인용)</div>{input(salary, setSalary, "예: 50000000")}</div>
