@@ -2,6 +2,22 @@
 "use client";
 import { useState, useEffect } from "react";
 
+// 카카오 JavaScript 키 (공개 값). 카카오 디벨로퍼스 > 앱 > 플랫폼 키에서 발급. 도메인은 fixcut.kr 에 등록돼 있어야 한다.
+const KAKAO_JS_KEY = "ed8ec9c1ea2c53220c44d7a9eda1a87d";
+function loadKakao(){
+  return new Promise((resolve, reject)=>{
+    if(window.Kakao){
+      if(!window.Kakao.isInitialized()) window.Kakao.init(KAKAO_JS_KEY);
+      return resolve(window.Kakao);
+    }
+    const s = document.createElement("script");
+    s.src = "https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js";
+    s.onload = ()=>{ window.Kakao.init(KAKAO_JS_KEY); resolve(window.Kakao); };
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+
 // 고객 문의(관리자 전화) 번호. 정해지면 여기에 입력한다. 비워 두면 번호는 표시되지 않는다.
 const SUPPORT_PHONE = "";
 // OTT 절감 방법 (월 요금, 원). 예시값이므로 배포 전 각 서비스 공식 요금으로 확인·수정하세요.
@@ -857,7 +873,23 @@ export default function Page(){
     setTimeout(()=>setCopied(false),2000);
   };
 
-  const shareKakao = () => {
+  const shareKakao = async () => {
+    try{
+      const K = await loadKakao();
+      K.Share.sendDefault({
+        objectType: "feed",
+        content: {
+          title: "Fixcut - 고정비 절감 진단",
+          description: "친구 추천으로 함께 절약해요! 추천 코드: " + referralCode,
+          imageUrl: window.location.origin + "/icon-512.png",
+          link: { mobileWebUrl: shareLink, webUrl: shareLink },
+        },
+        buttons: [{ title: "고정비 진단하기", link: { mobileWebUrl: shareLink, webUrl: shareLink } }],
+      });
+      return;
+    }catch(e){
+      console.error("kakao share", e);
+    }
     if(navigator.share){
       navigator.share({title:"FIXCUT - 고정비 절약 진단", text:"친구 추천으로 함께 절약해요! 내 코드: "+referralCode, url:shareLink});
     } else {
