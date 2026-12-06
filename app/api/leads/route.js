@@ -1,3 +1,4 @@
+import { PARTNER_ENABLED, partnerOff } from "../partner/gate.js";
 import { neon } from "@neondatabase/serverless";
 import { checkSession } from "../auth/password.js";
 import { encryptField, openPhone, ensureUserColumns } from "../auth/crypto.js";
@@ -5,6 +6,7 @@ import { ensurePartnerTables, amountBand, rateBand, LOAN_LABEL } from "../partne
 
 // 회원이 대출 상담을 신청한다. 이름·연락처는 암호화해서 저장하고, 파트너에게는 열람 전까지 보이지 않는다.
 export async function POST(req){
+    if(!PARTNER_ENABLED) return partnerOff();
   try{
     if(!process.env.DATABASE_URL) return Response.json({ok:false, error:"서버 설정 오류입니다"}, {status:503});
     const sql = neon(process.env.DATABASE_URL);

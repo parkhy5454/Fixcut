@@ -1,8 +1,10 @@
+import { PARTNER_ENABLED, partnerOff } from "../gate.js";
 import { neon } from "@neondatabase/serverless";
 import { ensurePartnerTables, partnerSession } from "../lib.js";
 
 // 파트너 대시보드: 최근 30일 리드의 익명 요약만 내려준다 (이름·연락처·이메일은 포함하지 않는다)
 export async function GET(req){
+    if(!PARTNER_ENABLED) return partnerOff();
   try{
     if(!process.env.DATABASE_URL) return Response.json({ok:false, error:"서버 설정 오류입니다"}, {status:503});
     const sql = neon(process.env.DATABASE_URL);

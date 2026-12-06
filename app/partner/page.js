@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 
 // 대출 상담 파트너 전용 화면. 신청 → 관리자 승인 → 로그인 → 익명 리드 목록 → 열람(단가 기록)
 const KEY = "fixcut_partner";
+const PARTNER_ENABLED = false; // 대출모집인 검토 전까지 꺼 둠 (서버 설정 PARTNER_ENABLED와 함께 바꿔야 함)
 const fmt = (n) => Number(n || 0).toLocaleString("ko-KR");
 
 export default function PartnerPage(){
@@ -76,6 +77,11 @@ export default function PartnerPage(){
 
   const input = "w-full bg-gray-50 border rounded-xl px-3 py-3 text-[16px]";
 
+  if(!PARTNER_ENABLED) return (
+    <main className="min-h-screen bg-[#FFF9E6] flex items-center justify-center p-6">
+      <div className="text-center"><div className="text-[18px] font-black">파트너 센터는 준비 중입니다</div><div className="text-[13px] text-black/70 mt-2">운영 준비가 끝나면 안내드릴게요.</div></div>
+    </main>
+  );
   return (
     <main className="min-h-screen bg-white px-4 py-6 max-w-[480px] mx-auto">
       <div className="flex justify-between items-center">

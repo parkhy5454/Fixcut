@@ -1,9 +1,11 @@
+import { PARTNER_ENABLED, partnerOff } from "../gate.js";
 import { neon } from "@neondatabase/serverless";
 import { verifyPassword, makeSessionToken } from "../../auth/password.js";
 import { allowRequest } from "../../auth/ratelimit.js";
 import { ensurePartnerTables } from "../lib.js";
 
 export async function POST(req){
+    if(!PARTNER_ENABLED) return partnerOff();
   try{
     if(!process.env.DATABASE_URL) return Response.json({ok:false, error:"서버 설정 오류입니다"}, {status:503});
     const sql = neon(process.env.DATABASE_URL);

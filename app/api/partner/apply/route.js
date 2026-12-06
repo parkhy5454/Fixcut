@@ -1,3 +1,4 @@
+import { PARTNER_ENABLED, partnerOff } from "../gate.js";
 import { neon } from "@neondatabase/serverless";
 import { hashPassword, validatePassword } from "../../auth/password.js";
 import { allowRequest } from "../../auth/ratelimit.js";
@@ -5,6 +6,7 @@ import { ensurePartnerTables } from "../lib.js";
 
 // 파트너 가입 신청. 바로 활성화되지 않고 관리자 승인 후 로그인할 수 있다.
 export async function POST(req){
+    if(!PARTNER_ENABLED) return partnerOff();
   try{
     if(!process.env.DATABASE_URL) return Response.json({ok:false, error:"서버 설정 오류입니다"}, {status:503});
     const sql = neon(process.env.DATABASE_URL);

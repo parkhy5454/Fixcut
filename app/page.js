@@ -14,6 +14,7 @@ const OTT_OPTIONS = {
 };
 // 결제 연동 전까지 false. true로 바꾸면 모든 사용자가 전체 분석을 볼 수 있음 (관리자는 항상 전체 표시)
 const PAID_UNLOCK=false;
+const PARTNER_UI = false; // 대출 상담 파트너 기능 (대출모집인 검토 전까지 숨김)
 const OTT_NAMES={netflix:"넷플릭스",youtube:"유튜브 프리미엄",disney:"디즈니+",wavve:"웨이브",tving:"티빙"};
 // 항목 종류별 실행 단계 (체크리스트)
 const ACTION_STEPS={
@@ -987,7 +988,7 @@ export default function Page(){
                 {showLoanRef && result.compare && result.compare.length>0 && <div className="mt-6"><div className="text-[13px] font-black">대출 금리 비교 <span className="text-[11px] font-bold text-black/60">(참고용, 절약액에는 포함 안 됨)</span></div><div className="mt-2 space-y-2">{result.compare.map((c,i)=><div key={i} className="border rounded-2xl p-3 text-[12px]"><div className="flex justify-between gap-2"><span className="font-bold">{c.kind} · 내 금리 {c.rate}%</span><span className="font-bold whitespace-nowrap">금감원 최저 {c.B}%</span></div><div className="text-black/70 mt-1">{c.text}</div>{c.special && <div className="text-black/60 mt-0.5">{c.special}</div>}</div>)}</div></div>}
                 {result.details.length===0 && <div className="text-center py-10 bg-gray-50 rounded-2xl mt-4"><div className="text-[13px] font-bold">절약할 항목이 없어요!</div><div className="text-[11px] text-black/60 mt-1">이미 알뜰하게 관리 중이시네요</div></div>}<div className="mt-4 text-[11px] text-black/60 leading-relaxed">※ 추정치입니다. 알뜰폰 요금은 데이터 15GB 이하 기준 19,900원(초과 29,700원), 대환 기준금리는 {result.benchText ?? "3.2%(고정값)"}로 가정하고, 대출 원금 전체를 금리 차이만큼 낮춘다고 계산했습니다. {result.asOf ? "금감원 공시 기준 "+result.asOf+", " : ""}실제 조건과 결과는 다를 수 있습니다.</div><div className="mt-2 text-[11px] text-black/60 leading-relaxed">대환 기준금리는 금융감독원 '금융상품 한눈에'의 주택담보·신용·전세자금대출 상품별 평균금리 중 최저값이며, 우대 조건이 적용된 상품을 포함합니다. 실제 적용 금리는 개인의 신용도, 담보, 조건에 따라 달라질 수 있습니다. 신용대출 금리는 CB사(NICE·KCB) 신용점수 구간별로 공시된 직전월 신규 취급 대출의 가중평균금리입니다.</div>
           </>}
-                {auth && <div className="mt-4 rounded-2xl border p-4 space-y-2">
+                {PARTNER_UI && auth && <div className="mt-4 rounded-2xl border p-4 space-y-2">
                   <div className="text-[14px] font-black">대출 상담 신청</div>
                   <div className="text-[12px] text-black/70">입력한 대출 조건의 금액·금리 구간이 대출 상담 파트너에게 익명으로 보이고, 파트너가 열람하면 이름과 연락처가 전달됩니다.</div>
                   <label className="flex gap-2 items-start text-[12px]"><input type="checkbox" checked={leadConsent} onChange={e=>setLeadConsent(e.target.checked)} className="mt-0.5"/><span>이름·휴대폰 번호·이메일을 대출 상담 파트너에게 제공하는 데 동의합니다 (필수)</span></label>
@@ -1114,12 +1115,12 @@ export default function Page(){
             </div>
             <div className="mt-8"><h3 className="font-black text-[15px]">약관 및 정책</h3>
               <div className="mt-3 border rounded-2xl divide-y">
-                {["이용약관","개인정보 처리방침","추천·혜택 약관","마케팅 정보 수신 동의"].map(t=>
-                  <div key={t} className="flex justify-between items-center px-4 py-3 text-[13px]"><span>{t}</span><span className="text-[11px] text-black/60">준비 중</span></div>)}
+                {[["이용약관","/terms"],["개인정보 처리방침","/privacy"],["면책 안내","/disclaimer"]].map(([t,href])=>
+                  <a key={t} href={href} target="_blank" rel="noopener" className="flex justify-between items-center px-4 py-3 text-[13px]"><span>{t}</span><span className="text-[11px] text-black/60">보기 ›</span></a>)}
               </div>
               <h3 className="font-black text-[15px] mt-6">고객 지원</h3>
               <div className="mt-3 border rounded-2xl divide-y">
-                <div className="flex justify-between items-center px-4 py-3 text-[13px]"><span>문의하기</span><span className="text-[11px] text-black/60">준비 중</span></div>
+                <a href="mailto:support@fixcut.kr" className="flex justify-between items-center px-4 py-3 text-[13px]"><span>문의하기</span><span className="text-[11px] text-black/60">support@fixcut.kr ›</span></a>
                 <div className="flex justify-between items-center px-4 py-3 text-[13px]"><span>앱 버전</span><span className="text-[11px] text-black/60">1.0.0</span></div>
               </div>
             </div>
@@ -1221,7 +1222,7 @@ export default function Page(){
           <input value={authForm.email} onChange={e=>setAuthForm({...authForm,email:e.target.value})} placeholder="이메일" className="w-full bg-gray-50 border rounded-2xl px-5 py-4"/>
           <input value={authForm.password} onChange={e=>setAuthForm({...authForm,password:e.target.value})} placeholder="비밀번호" type="password" className="w-full bg-gray-50 border rounded-2xl px-5 py-4"/>
           {showAuth==="signup" && <div><div className="text-[11px] font-bold text-black/70 mb-1">친구 추천 코드 (선택)</div><input value={authForm.referralCode} onChange={e=>setAuthForm({...authForm,referralCode:e.target.value})} placeholder="추천 코드 있으면 입력" className="w-full bg-amber-50 border border-amber-200 rounded-2xl px-5 py-4 text-[14px]"/><div className="text-[10px] text-amber-600 mt-1">추천 코드 입력하면 1,900포인트 혜택!</div></div>}
-          {showAuth==="signup" && <label className="flex items-start gap-2 text-[12px] text-black/60"><input type="checkbox" checked={authForm.agree} onChange={e=>setAuthForm({...authForm,agree:e.target.checked})} className="mt-0.5"/><span>[필수] 이용약관 및 개인정보 처리방침에 동의합니다</span></label>}
+          {showAuth==="signup" && <label className="flex items-start gap-2 text-[12px] text-black/60"><input type="checkbox" checked={authForm.agree} onChange={e=>setAuthForm({...authForm,agree:e.target.checked})} className="mt-0.5"/><span>[필수] <a href="/terms" target="_blank" rel="noopener" className="underline font-bold">이용약관</a> 및 <a href="/privacy" target="_blank" rel="noopener" className="underline font-bold">개인정보 처리방침</a>에 동의합니다</span></label>}
           <button onClick={submitAuth} className="w-full bg-[#3D2C00] text-white rounded-full py-4 font-bold">{showAuth==="signup"?"가입하기":"로그인"}</button>
           {showAuth==="login" && <button onClick={()=>{setResetStep("request"); setResetEmail(authForm.email); setResetCode(""); setResetPw("");}} className="w-full text-[12px] text-black/70 underline">비밀번호를 잊으셨나요?</button>}{showAuth==="login" && <p className="text-center text-[11px] text-black/60">메일을 받을 수 없으면 관리자에게 전화해 임시 비밀번호를 받으세요{SUPPORT_PHONE ? " ("+SUPPORT_PHONE+")" : ""}</p>}
         </div>
