@@ -322,18 +322,18 @@ function YearEndTaxCard(){
   const roomBenefit = Math.round(room * rate);
   // 입력하는 순간 숫자만 남기고 천단위 콤마를 붙인다
   const comma = (raw) => { const d = String(raw).replace(/[^0-9]/g,""); return d ? Number(d).toLocaleString("ko-KR") : ""; };
-  const input = (v, set, ph) => <input value={v} onChange={e=>set(comma(e.target.value))} inputMode="numeric" placeholder={ph} className="w-full bg-white border rounded-xl px-4 py-3 text-[14px]"/>;
+  const input = (v, set, ph) => <input value={v} onChange={e=>set(comma(e.target.value))} inputMode="numeric" placeholder={ph} className="w-full bg-white border rounded-xl px-4 py-3.5 text-[16px]"/>;
   return <div className="mt-4 border rounded-[24px] p-5 space-y-3">
-    <div className="flex justify-between items-center"><div className="font-black text-[15px]">연말 세액공제 체크</div><div className="text-[11px] font-bold bg-[#3D2C00] text-white px-2 py-0.5 rounded-full">연말까지 D-{dday}</div></div>
-    <div><div className="text-[11px] font-bold text-black/70 mb-1">올해 연금저축 납입액 (한도 600만원)</div>{input(pension, setPension, "예: 3000000")}</div>
-    <div><div className="text-[11px] font-bold text-black/70 mb-1">올해 IRP 납입액 (합산 한도 900만원)</div>{input(irp, setIrp, "예: 0")}</div>
-    <div><div className="text-[11px] font-bold text-black/70 mb-1">연간 총급여 (세율 구간 확인용)</div>{input(salary, setSalary, "예: 50000000")}</div>
+    <div className="flex justify-between items-center"><div className="font-black text-[18px]">연말 세액공제 체크</div><div className="text-[11px] font-bold bg-[#3D2C00] text-white px-3 py-1 text-[12px] rounded-full">연말까지 D-{dday}</div></div>
+    <div><div className="text-[14px] font-bold text-black/80 mb-1.5">올해 연금저축 납입액 (한도 600만원)</div>{input(pension, setPension, "예: 3000000")}</div>
+    <div><div className="text-[14px] font-bold text-black/80 mb-1.5">올해 IRP 납입액 (합산 한도 900만원)</div>{input(irp, setIrp, "예: 0")}</div>
+    <div><div className="text-[14px] font-bold text-black/80 mb-1.5">연간 총급여 (세율 구간 확인용)</div>{input(salary, setSalary, "예: 50000000")}</div>
     {s > 0 && <div className="bg-black/5 rounded-2xl p-4 space-y-1">
-      <div className="text-[13px]">올해 공제 대상 <b>{won(total)}</b> · 예상 세액공제 <b>{won(deduction)}</b> ({rate===0.165?"16.5%":"13.2%"} 적용)</div>
-      {room > 0 ? <div className="text-[12px] text-black/60">남은 한도 {won(room)}을 12월 31일 전에 채우면 약 <b>{won(roomBenefit)}</b> 더 돌려받을 수 있어요.</div>
-        : <div className="text-[12px] text-black/60">올해 한도를 모두 채웠어요.</div>}
+      <div className="text-[15px]">올해 공제 대상 <b>{won(total)}</b> · 예상 세액공제 <b>{won(deduction)}</b> ({rate===0.165?"16.5%":"13.2%"} 적용)</div>
+      {room > 0 ? <div className="text-[14px] text-black/70">남은 한도 {won(room)}을 12월 31일 전에 채우면 약 <b>{won(roomBenefit)}</b> 더 돌려받을 수 있어요.</div>
+        : <div className="text-[14px] text-black/70">올해 한도를 모두 채웠어요.</div>}
     </div>}
-    <div className="text-[10px] text-black/60">참고용 계산입니다. 실제 공제는 연말정산 또는 납입 증명서 기준이며, 세율과 한도는 세법 개정에 따라 바뀔 수 있어 확인이 필요합니다.</div>
+    <div className="text-[12px] text-black/70 leading-relaxed">참고용 계산입니다. 실제 공제는 연말정산 또는 납입 증명서 기준이며, 세율과 한도는 세법 개정에 따라 바뀔 수 있어 확인이 필요합니다.</div>
   </div>;
 }
 
