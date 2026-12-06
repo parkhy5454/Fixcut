@@ -401,7 +401,7 @@ export default function Page(){
   }, [auth]);
   useEffect(()=>{
     if(referralCode && auth){
-      fetch("/api/referral?code="+referralCode).then(r=>r.json()).then(d=>setMyReferrals(d.referrals||[])).catch(()=>{});
+      fetch("/api/referral?code="+referralCode).then(r=>r.json()).then(d=>setMyReferrals(Array(d.count||0).fill(0))).catch(()=>{});
     }
   },[referralCode, auth]);
 

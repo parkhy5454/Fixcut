@@ -17,9 +17,9 @@ export async function GET(req){
       return Response.json({referrals:rows});
     }
     if(!code) return Response.json({referrals:[]});
-    // 내 추천 목록: 이메일은 빼고 이름과 날짜만
-    const rows=await sql`SELECT id, referred_name, created_at FROM referrals WHERE referrer_code=${code} ORDER BY id DESC`;
-    return Response.json({referrals:rows});
+    // 추천 코드를 아는 누구나 볼 수 있으므로 이름·이메일 없이 추천 인원수만 돌려준다
+    const rows=await sql`SELECT COUNT(*)::int AS n FROM referrals WHERE referrer_code=${code}`;
+    return Response.json({referrals:[], count: rows[0]?.n || 0});
   }catch(e){
     return Response.json({referrals:[],error:"서버 오류가 발생했습니다"});
   }
