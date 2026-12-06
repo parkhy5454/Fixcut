@@ -102,6 +102,20 @@ function memberHeaders(){
   }catch(e){ return {"Content-Type":"application/json"}; }
 }
 function MemberExtras({ email }){
+  const [fbCat,setFbCat]=useState("문의");
+  const [fbBody,setFbBody]=useState("");
+  const [fbBusy,setFbBusy]=useState(false);
+  const [fbMsg,setFbMsg]=useState("");
+  const submitFeedback = async () => {
+    setFbBusy(true); setFbMsg("");
+    try{
+      const r = await fetch("/api/feedback", {method:"POST", headers: memberHeaders(), body: JSON.stringify({email, category: fbCat, body: fbBody})});
+      const d = await r.json();
+      if(r.ok && d.ok){ setFbBody(""); setFbMsg("접수되었습니다. 감사합니다."); }
+      else setFbMsg(d.error || "보내지 못했습니다");
+    }catch(e){ setFbMsg("네트워크 오류가 발생했습니다"); }
+    setFbBusy(false);
+  };
   const [optIn,setOptIn]=useState(null);
   const [family,setFamily]=useState(null);
   const [tickets,setTickets]=useState(0);
@@ -172,18 +186,37 @@ function MemberExtras({ email }){
       <button onClick={useTicket} disabled={tickets<1} className="w-full bg-[#3D2C00] text-white rounded-full py-3 font-bold text-[13px] disabled:opacity-40">열람권 1장 사용</button>
       <button disabled className="w-full bg-black/5 text-black/60 rounded-full py-3 font-bold text-[13px]">열람권 패키지 구매 (결제 준비 중)</button>
     </div>
+    <div id="feedback-box" className="border rounded-2xl p-5 space-y-3">
+      <div className="font-black text-[14px]">문의·건의·버그 신고</div>
+      <div className="text-[11px] text-black/70">운영팀이 확인하고 답변이 필요하면 가입 이메일로 연락드려요.</div>
+      <div className="flex gap-2 flex-wrap">{["문의","건의","버그 신고","개선 요청"].map(c=><button key={c} onClick={()=>setFbCat(c)} className={"px-3 py-1.5 rounded-full text-[12px] font-bold border "+(fbCat===c?"bg-[#3D2C00] text-white":"bg-white")}>{c}</button>)}</div>
+      <textarea value={fbBody} onChange={e=>setFbBody(e.target.value)} maxLength={1000} rows={4} placeholder="내용을 5자 이상 적어 주세요" className="w-full bg-white border rounded-xl px-3 py-2 text-[13px]"/>
+      <div className="flex justify-between items-center">
+        <div className="text-[11px] text-black/60">{fbBody.length}/1,000</div>
+        <button disabled={fbBusy || fbBody.trim().length<5} onClick={submitFeedback} className="bg-[#3D2C00] text-white rounded-full px-5 py-2 text-[12px] font-bold disabled:opacity-40">보내기</button>
+      </div>
+      {fbMsg && <div className="text-[12px] font-bold">{fbMsg}</div>}
+    </div>
   </div>;
 }
 
 function AdminExtras(){
   const [holds,setHolds]=useState([]);
+  const [fbList,setFbList]=useState([]);
+  const loadFeedback = () => {
+    fetch("/api/admin/feedback", {headers: memberHeaders()}).then(r=>r.json()).then(d=>{ if(d.ok) setFbList(d.items||[]); }).catch(()=>{});
+  };
+  const toggleFb = async (id, status) => {
+    await fetch("/api/admin/feedback", {method:"POST", headers: memberHeaders(), body: JSON.stringify({id, status})});
+    loadFeedback();
+  };
   const [email,setEmail]=useState("");
   const [count,setCount]=useState("1");
   const [msg,setMsg]=useState("");
   const load = () => {
     fetch("/api/admin/holds", {headers: memberHeaders()}).then(r=>r.json()).then(d=>{ if(d.ok) setHolds(d.holds||[]); }).catch(()=>{});
   };
-  useEffect(load,[]);
+  useEffect(()=>{ load(); loadFeedback(); },[]);
   const act = async (id, action) => {
     const r = await fetch("/api/admin/holds", {method:"POST", headers: memberHeaders(), body: JSON.stringify({id, action})});
     const d = await r.json();
@@ -204,6 +237,15 @@ function AdminExtras(){
       <div className="text-black/70">사유: {h.hold_reason || "-"} · 상대 {h.ref_email}</div>
       <div className="flex gap-2 pt-1"><button onClick={()=>act(h.id,"release")} className="bg-[#3D2C00] text-white rounded-full px-3 py-1 font-bold">승인</button><button onClick={()=>act(h.id,"reject")} className="bg-black/10 rounded-full px-3 py-1 font-bold">반려</button></div>
     </div>)}
+    <div className="pt-3 border-t space-y-2">
+      <div className="font-black text-[13px]">접수된 문의 ({fbList.filter(x=>x.status==="open").length}건 미처리)</div>
+      {fbList.length===0 && <div className="text-[12px] text-black/60">접수된 문의가 없습니다</div>}
+      {fbList.map(f=><div key={f.id} className={"rounded-xl p-3 text-[12px] space-y-1 "+(f.status==="done"?"bg-black/5 opacity-60":"bg-white border")}>
+        <div className="font-bold">[{f.category}] {f.email}</div>
+        <div className="whitespace-pre-wrap">{f.body}</div>
+        <div className="flex justify-between items-center pt-1"><span className="text-black/60">{new Date(f.created_at).toLocaleString("ko-KR")}</span><button onClick={()=>toggleFb(f.id, f.status==="done"?"open":"done")} className="bg-black/10 rounded-full px-3 py-1 font-bold">{f.status==="done"?"미처리로":"처리 완료"}</button></div>
+      </div>)}
+    </div>
     <div className="pt-3 border-t space-y-2">
       <div className="font-black text-[13px]">열람권 지급</div>
       <div className="flex gap-2">
@@ -1120,7 +1162,7 @@ export default function Page(){
               </div>
               <h3 className="font-black text-[15px] mt-6">고객 지원</h3>
               <div className="mt-3 border rounded-2xl divide-y">
-                <a href="mailto:support@fixcut.kr" className="flex justify-between items-center px-4 py-3 text-[13px]"><span>문의하기</span><span className="text-[11px] text-black/60">support@fixcut.kr ›</span></a>
+                <button onClick={()=>document.getElementById("feedback-box")?.scrollIntoView({behavior:"smooth"})} className="w-full flex justify-between items-center px-4 py-3 text-[13px]"><span>문의·건의·버그 신고</span><span className="text-[11px] text-black/60">앱에서 작성 ›</span></button>
                 <div className="flex justify-between items-center px-4 py-3 text-[13px]"><span>앱 버전</span><span className="text-[11px] text-black/60">1.0.0</span></div>
               </div>
             </div>

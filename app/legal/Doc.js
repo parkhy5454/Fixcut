@@ -8,7 +8,7 @@ export default function Doc({ title, updated, children }){
         <div className="text-[12px] text-black/70 mt-1">시행일: {updated}</div>
         <div className="mt-6 space-y-5 text-[14px] leading-relaxed">{children}</div>
         <div className="mt-10 border-t pt-4 text-[12px] text-black/70">
-          상호: (주)카이저솔루션 · 대표자: 박현용 · 사업자등록번호: 217-81-35654 · 주소: 경기도 남양주시 순화궁로 272, 519호(별내동, 동광비즈타워) · 문의: support@fixcut.kr
+          상호: (주)카이저솔루션 · 대표자: 박현용 · 사업자등록번호: 217-81-35654 · 주소: 경기도 남양주시 순화궁로 272, 519호(별내동, 동광비즈타워) · 문의: 앱 설정 › 문의·건의·버그 신고
         </div>
       </div>
     </main>

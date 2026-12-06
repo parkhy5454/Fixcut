@@ -13,6 +13,7 @@ export default function Privacy(){
           <li>포인트와 추천 기록: 추천 코드, 추천 관계, 포인트 내역</li>
           <li>서비스 이용 기록: 요청 제한을 위한 기록, 가입 시 IP의 해시값(원본 IP는 저장하지 않음)</li>
           <li>선택 정보: 금리 알림 수신 여부, 가족 합산 연결 정보</li>
+          <li>문의 기록: 앱에서 보낸 문의·건의·버그 신고 내용과 가입 이메일</li>
         </ul>
       </section>
       <section>
@@ -23,6 +24,7 @@ export default function Privacy(){
         <h2 className="font-black text-[16px]">3. 보관 기간</h2>
         <ul className="list-disc pl-5 mt-2 space-y-1">
           <li>회원 정보와 진단 기록: 회원 탈퇴 시까지. 탈퇴 후 지체 없이 삭제합니다.</li>
+          <li>문의·건의 내용: 처리 완료 후 1년 보관 뒤 삭제합니다. 문의 내용에 포함된 정보는 답변에 필요한 범위에서만 씁니다.</li>
           <li>가입 IP의 해시값: 가입일로부터 90일. 이후 자동 삭제합니다.</li>
           <li>요청 제한 기록: 1일. 이후 자동 삭제합니다.</li>
           <li>관계 법령에 따라 보관이 필요한 기록은 해당 기간만큼 보관합니다.</li>
@@ -44,11 +46,11 @@ export default function Privacy(){
       </section>
       <section>
         <h2 className="font-black text-[16px]">6. 이용자의 권리</h2>
-        <p className="mt-2">회원은 언제든지 개인정보를 조회, 수정, 삭제할 수 있고 회원 탈퇴를 요청할 수 있습니다. 설정 화면에서 직접 하거나 support@fixcut.kr로 요청해 주세요.</p>
+        <p className="mt-2">회원은 언제든지 개인정보를 조회, 수정, 삭제할 수 있고 회원 탈퇴를 요청할 수 있습니다. 설정 화면에서 직접 하거나 앱 안의 「문의·건의·버그 신고」로 요청해 주세요.</p>
       </section>
       <section>
         <h2 className="font-black text-[16px]">7. 개인정보 보호책임자</h2>
-        <p className="mt-2">책임자: 박현용 · 연락처: support@fixcut.kr</p>
+        <p className="mt-2">책임자: 박현용 · 연락처: 앱 설정 › 문의·건의·버그 신고</p>
       </section>
       <section>
         <h2 className="font-black text-[16px]">8. 개인정보의 국외 이전</h2>
