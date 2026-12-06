@@ -1096,7 +1096,25 @@ export default function Page(){
                   <button disabled={!leadConsent||leadBusy} onClick={submitLead} className="w-full bg-[#3D2C00] text-white rounded-full py-3 font-bold text-[14px] disabled:opacity-30">상담 신청하기</button>
                   {leadMsg && <div className="text-[12px] text-black/70">{leadMsg}</div>}
                 </div>}
-                <div className="mt-6 bg-gray-50 rounded-2xl p-4"><div className="text-[14px] font-bold text-black/70">입력한 정보</div><div className="text-[14px] mt-2 space-y-3"><div><div className="font-bold">통신사</div><div>{form.carrier} / {formatComma(parseNumber(form.phoneFee))}원 / {form.dataUsage}GB</div></div><div><div className="font-bold">구독 (OTT)</div><div>{Object.keys(form.ott).filter(k=>form.ott[k]).map(k=>OTT_NAMES[k]).join(", ") || "없음"}</div></div><div><div className="font-bold">대출 {form.loans.length}건</div>{form.loans.length>0 ? <ol className="list-decimal pl-5 mt-1 space-y-0.5">{form.loans.map((l,i)=><li key={i}>{l.institution||"대출"} {formatComma(parseNumber(l.amount))}원 {l.rate}%</li>)}</ol> : <div>없음</div>}</div><div><div className="font-bold">예금·적금 {(form.deposits||[]).length}건</div>{(form.deposits||[]).length>0 ? <ol className="list-decimal pl-5 mt-1 space-y-0.5">{form.deposits.map((d,i)=><li key={i}>{d.kind==="savings"?"적금":"예금"} · {d.institution||"기관"} {formatComma(parseNumber(d.amount))}원 {d.rate}%</li>)}</ol> : <div>없음</div>}</div><div><div className="font-bold">연금 {(form.pensions||[]).length}건</div>{(form.pensions||[]).length>0 ? <ol className="list-decimal pl-5 mt-1 space-y-0.5">{form.pensions.map((pn,i)=><li key={i}>{pn.kind==="savings"?"연금저축":pn.kind==="irp_safe"?"IRP 안전형":"IRP 위험형"} · {pn.company||pn.institution||"기관"} {formatComma(parseNumber(pn.amount))}원 {pn.rate}%</li>)}</ol> : <div>없음</div>}</div></div></div></div>}</div>}
+                <div className="mt-6 bg-white border rounded-2xl p-4">
+                  <div className="text-[14px] font-black text-black/70 mb-1">입력한 정보</div>
+                  {(()=>{
+                    const won=(v)=>parseNumber(v)?formatComma(parseNumber(v))+"원":"금액 미입력";
+                    const rate=(v)=>v?v+"%":"금리 미입력";
+                    const ott=Object.keys(form.ott).filter(k=>form.ott[k]).map(k=>OTT_NAMES[k]).join(", ") || "없음";
+                    const loanRows=form.loans.map((l,k)=>[ "· "+(k+1)+"번 대출", (l.institution||"기관 미입력")+" · "+won(l.amount)+" · "+rate(l.rate) ]);
+                    const depRows=(form.deposits||[]).map((d,k)=>[ "· "+(k+1)+"번 "+(d.kind==="savings"?"적금":"예금"), (d.institution||"기관 미입력")+" · "+won(d.amount)+" · "+rate(d.rate) ]);
+                    const penRows=(form.pensions||[]).map((pn,k)=>[ "· "+(k+1)+"번 연금", (pn.kind==="savings"?"연금저축":pn.kind==="irp_safe"?"IRP 안전형":"IRP 위험형")+" · "+(pn.company||pn.institution||"기관 미입력")+" · "+won(pn.amount)+" · "+rate(pn.rate) ]);
+                    const rows=[
+                      ["통신사", (form.carrier||"미입력")+" · "+won(form.phoneFee)+" · "+(form.dataUsage?form.dataUsage+"GB":"데이터 미입력")],
+                      ["구독 (OTT)", ott],
+                      ["대출", form.loans.length? form.loans.length+"건" : "없음"], ...loanRows,
+                      ["예금·적금", (form.deposits||[]).length? (form.deposits||[]).length+"건" : "없음"], ...depRows,
+                      ["연금", (form.pensions||[]).length? (form.pensions||[]).length+"건" : "없음"], ...penRows,
+                    ];
+                    return <div className="divide-y">{rows.map(([label,val],k)=>{ const sub=label.startsWith("· "); return <div key={k} className={"py-2.5 flex justify-between items-start gap-3 "+(sub?"pl-3":"")}><span className={"shrink-0 "+(sub?"text-[14px] font-bold text-black/60":"text-[14px] font-black text-black/70")}>{label}</span><span className="text-[14px] font-bold text-right break-words min-w-0">{val}</span></div>; })}</div>;
+                  })()}
+                </div></div>}</div>}
 
         {tab==="records" && <div className="mt-6">
           {!auth ? <div className="text-center py-20"><div className="font-bold">로그인이 필요해요</div><button onClick={()=>setShowAuth("login")} className="mt-4 bg-[#3D2C00] text-white rounded-full px-6 py-2">로그인</button></div> :
