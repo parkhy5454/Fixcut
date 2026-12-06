@@ -7,6 +7,8 @@ export async function ensureFeatureTables(sql){
   await sql`CREATE TABLE IF NOT EXISTS rate_snapshots (kind TEXT PRIMARY KEY, rate NUMERIC, company TEXT, product TEXT, checked_at TIMESTAMPTZ DEFAULT NOW())`;
   await sql`CREATE TABLE IF NOT EXISTS report_tickets (email TEXT PRIMARY KEY, count INT NOT NULL DEFAULT 0)`;
   await sql`CREATE TABLE IF NOT EXISTS feedback (id SERIAL PRIMARY KEY, email TEXT NOT NULL, category TEXT NOT NULL, body TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open', created_at TIMESTAMPTZ DEFAULT NOW())`;
+  await sql`ALTER TABLE feedback ADD COLUMN IF NOT EXISTS answer TEXT`;
+  await sql`ALTER TABLE feedback ADD COLUMN IF NOT EXISTS answered_at TIMESTAMPTZ`;
 }
 
 // 로그인 토큰이 맞는 회원만 통과시킨다

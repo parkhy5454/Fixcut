@@ -5,6 +5,20 @@ import { allowRequest } from "../auth/ratelimit.js";
 // 앱 안 문의·건의·버그 신고·개선 요청 (로그인한 회원만, 1시간에 5건까지)
 const CATEGORIES = ["문의", "건의", "버그 신고", "개선 요청"];
 
+// 내가 보낸 문의와 답변 목록
+export async function GET(req){
+  try{
+    const email = (new URL(req.url).searchParams.get("email") || "").trim().toLowerCase();
+    if(!email || !process.env.DATABASE_URL) return Response.json({ok:false, error:"로그인이 필요합니다"}, {status:401});
+    const sql = neon(process.env.DATABASE_URL);
+    await ensureFeatureTables(sql);
+    const m = await loadMember(req, sql, email);
+    if(!m.ok) return Response.json({ok:false, error:"로그인이 필요합니다"}, {status:m.status});
+    const rows = await sql`SELECT id, category, body, status, answer, answered_at, created_at FROM feedback WHERE LOWER(email)=${email} ORDER BY id DESC LIMIT 50`;
+    return Response.json({ok:true, items: rows});
+  }catch(e){ console.error("feedback get", e); return Response.json({ok:false, error:"서버 오류가 발생했습니다"}, {status:500}); }
+}
+
 export async function POST(req){
   try{
     const body = await req.json().catch(() => ({}));

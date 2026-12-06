@@ -106,12 +106,18 @@ function MemberExtras({ email }){
   const [fbBody,setFbBody]=useState("");
   const [fbBusy,setFbBusy]=useState(false);
   const [fbMsg,setFbMsg]=useState("");
+  const [myFb,setMyFb]=useState([]);
+  const loadMyFb = () => {
+    if(!email) return;
+    fetch("/api/feedback?email="+encodeURIComponent(email), {headers: memberHeaders()}).then(r=>r.json()).then(d=>{ if(d.ok) setMyFb(d.items||[]); }).catch(()=>{});
+  };
+  useEffect(loadMyFb,[email]);
   const submitFeedback = async () => {
     setFbBusy(true); setFbMsg("");
     try{
       const r = await fetch("/api/feedback", {method:"POST", headers: memberHeaders(), body: JSON.stringify({email, category: fbCat, body: fbBody})});
       const d = await r.json();
-      if(r.ok && d.ok){ setFbBody(""); setFbMsg("접수되었습니다. 감사합니다."); }
+      if(r.ok && d.ok){ setFbBody(""); setFbMsg("접수되었습니다. 감사합니다."); loadMyFb(); }
       else setFbMsg(d.error || "보내지 못했습니다");
     }catch(e){ setFbMsg("네트워크 오류가 발생했습니다"); }
     setFbBusy(false);
@@ -196,6 +202,14 @@ function MemberExtras({ email }){
         <button disabled={fbBusy || fbBody.trim().length<5} onClick={submitFeedback} className="bg-[#3D2C00] text-white rounded-full px-5 py-2 text-[12px] font-bold disabled:opacity-40">보내기</button>
       </div>
       {fbMsg && <div className="text-[12px] font-bold">{fbMsg}</div>}
+      {myFb.length>0 && <div className="pt-3 border-t space-y-2">
+        <div className="font-black text-[13px]">내 문의 내역</div>
+        {myFb.map(f=><div key={f.id} className="bg-black/5 rounded-xl p-3 text-[12px] space-y-1">
+          <div className="font-bold">[{f.category}] <span className="text-black/60">{f.status==="done"?"답변 완료":"접수됨"}</span></div>
+          <div className="whitespace-pre-wrap">{f.body}</div>
+          {f.answer && <div className="mt-2 bg-white rounded-lg p-2 border-l-4 border-[#FFD23F] whitespace-pre-wrap"><b>답변</b><br/>{f.answer}</div>}
+        </div>)}
+      </div>}
     </div>
   </div>;
 }
@@ -205,6 +219,15 @@ function AdminExtras(){
   const [fbList,setFbList]=useState([]);
   const loadFeedback = () => {
     fetch("/api/admin/feedback", {headers: memberHeaders()}).then(r=>r.json()).then(d=>{ if(d.ok) setFbList(d.items||[]); }).catch(()=>{});
+  };
+  const [replyDraft,setReplyDraft]=useState({});
+  const [replyMsg,setReplyMsg]=useState("");
+  const sendAnswer = async (id) => {
+    const text = (replyDraft[id] || "").trim();
+    const r = await fetch("/api/admin/feedback", {method:"POST", headers: memberHeaders(), body: JSON.stringify({id, answer: text})});
+    const d = await r.json();
+    if(r.ok && d.ok){ setReplyMsg("답변을 보냈습니다. 회원에게 이메일로도 알려 드렸어요."); setReplyDraft(x=>({...x,[id]:""})); loadFeedback(); }
+    else setReplyMsg(d.error || "답변을 보내지 못했습니다");
   };
   const toggleFb = async (id, status) => {
     await fetch("/api/admin/feedback", {method:"POST", headers: memberHeaders(), body: JSON.stringify({id, status})});
@@ -240,10 +263,14 @@ function AdminExtras(){
     <div className="pt-3 border-t space-y-2">
       <div className="font-black text-[13px]">접수된 문의 ({fbList.filter(x=>x.status==="open").length}건 미처리)</div>
       {fbList.length===0 && <div className="text-[12px] text-black/60">접수된 문의가 없습니다</div>}
+      {replyMsg && <div className="text-[12px] font-bold">{replyMsg}</div>}
       {fbList.map(f=><div key={f.id} className={"rounded-xl p-3 text-[12px] space-y-1 "+(f.status==="done"?"bg-black/5 opacity-60":"bg-white border")}>
         <div className="font-bold">[{f.category}] {f.email}</div>
         <div className="whitespace-pre-wrap">{f.body}</div>
-        <div className="flex justify-between items-center pt-1"><span className="text-black/60">{new Date(f.created_at).toLocaleString("ko-KR")}</span><button onClick={()=>toggleFb(f.id, f.status==="done"?"open":"done")} className="bg-black/10 rounded-full px-3 py-1 font-bold">{f.status==="done"?"미처리로":"처리 완료"}</button></div>
+        {f.answer && <div className="bg-white rounded-lg p-2 border-l-4 border-[#FFD23F] whitespace-pre-wrap"><b>내 답변</b><br/>{f.answer}</div>}
+        <textarea value={replyDraft[f.id]||""} onChange={e=>setReplyDraft(x=>({...x,[f.id]:e.target.value}))} rows={2} maxLength={2000} placeholder={f.answer?"답변을 다시 보내려면 새로 작성":"답변 내용을 입력"} className="w-full bg-white border rounded-lg px-2 py-1.5 text-[12px]"/>
+        <div className="flex justify-between items-center pt-1"><span className="text-black/60">{new Date(f.created_at).toLocaleString("ko-KR")}</span>
+          <div className="flex gap-1"><button disabled={!(replyDraft[f.id]||"").trim()} onClick={()=>sendAnswer(f.id)} className="bg-[#3D2C00] text-white rounded-full px-3 py-1 font-bold disabled:opacity-40">답변 보내기</button><button onClick={()=>toggleFb(f.id, f.status==="done"?"open":"done")} className="bg-black/10 rounded-full px-3 py-1 font-bold">{f.status==="done"?"미처리로":"처리 완료"}</button></div></div>
       </div>)}
     </div>
     <div className="pt-3 border-t space-y-2">
