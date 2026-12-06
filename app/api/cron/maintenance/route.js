@@ -8,6 +8,26 @@ import { GET as ratesGet } from "../../rates/route.js";
 const WATCH_KINDS = ["mortgage", "credit"];
 const CHANGE_THRESHOLD = 0.1; // 0.1%p 이상 바뀌었을 때만 알린다
 
+// 금리 응답에서 시장 최저 금리 한 개를 뽑는다.
+// 주택담보: summary.benchmarkRate / benchmarkProduct
+// 신용대출: summary.byCb[CB][점수구간] 중 가장 낮은 금리
+function pickBestRate(kind, s){
+  if(!s) return null;
+  if(kind === "mortgage"){
+    const r = Number(s.benchmarkRate);
+    return r ? { rate: r, company: "", product: s.benchmarkProduct || "" } : null;
+  }
+  let best = null;
+  for(const cb of Object.values(s.byCb || {})){
+    for(const b of Object.values(cb || {})){
+      if(b && b.rate && (!best || b.rate < best.rate)){
+        best = { rate: Number(b.rate), company: b.company || "", product: b.product || "" };
+      }
+    }
+  }
+  return best;
+}
+
 export async function GET(req){
   if(!process.env.CRON_SECRET || req.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`){
     return Response.json({ok:false}, {status:401});
@@ -31,7 +51,7 @@ export async function GET(req){
     try{
       const res = await ratesGet(new Request(`http://localhost/api/rates?type=${kind}`));
       const d = await res.json();
-      const best = d.best || d.data?.best || d.summary?.best;
+      const best = pickBestRate(kind, d.summary);
       if(!best?.rate) continue;
       const prev = (await sql`SELECT rate FROM rate_snapshots WHERE kind=${kind}`)[0];
       const rate = Number(best.rate);
