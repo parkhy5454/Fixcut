@@ -1174,7 +1174,7 @@ export default function Page(){
 
         {tab==="my" && <div className="mt-8">
           {auth && <MemberExtras email={auth.email}/>}
-          {!auth ? <div className="text-center py-20"><div className="mt-4 flex flex-col items-center gap-3"><button onClick={()=>setShowAuth("login")} className="w-56 bg-[#3D2C00] text-white rounded-full py-3.5 text-[16px] font-bold">로그인</button><button onClick={()=>setShowAuth("signup")} className="w-56 border-2 border-[#3D2C00] text-[#3D2C00] rounded-full py-3.5 text-[16px] font-bold">회원가입</button></div></div> :
+          {!auth ? <div className="text-center py-20"><div className="mt-4 mx-auto w-72 flex border-2 border-[#3D2C00] rounded-full overflow-hidden"><button onClick={()=>setShowAuth("login")} className="flex-1 py-3 text-[16px] font-bold text-[#3D2C00] hover:bg-[#3D2C00] hover:text-white">로그인</button><div className="w-[2px] bg-[#3D2C00]"></div><button onClick={()=>setShowAuth("signup")} className="flex-1 py-3 text-[16px] font-bold text-[#3D2C00] hover:bg-[#3D2C00] hover:text-white">회원 가입</button></div></div> :
           <div>
             <div className="flex items-center gap-4">
               <div className="w-16 h-16 bg-[#3D2C00] rounded-[20px] flex items-center justify-center text-white font-black text-[22px]">{auth.name[0]}</div>
