@@ -3,6 +3,7 @@ import { neon } from "@neondatabase/serverless";
 import { hashPassword, verifyPassword, makeSessionToken, validatePassword } from "../password.js";
 import { ensureTables } from "../referral.js";
 import { encryptField, phoneHash, ensureUserColumns } from "../crypto.js";
+import { allowRequest } from "../ratelimit.js";
 export async function POST(req){
   try{
     const {oldEmail, currentPassword, name, phone, email, newPassword} = await req.json();
@@ -16,6 +17,7 @@ export async function POST(req){
     if(!process.env.DATABASE_URL && process.env.NODE_ENV === "production") return Response.json({ok:false, error:"서버 설정 오류입니다"}, {status:503});
     if(!process.env.DATABASE_URL) return Response.json({ok:true,mock:true});
     const sql = neon(process.env.DATABASE_URL);
+    if(!(await allowRequest(req, sql, "update_member", 10, 600))) return Response.json({ok:false, error:"요청이 너무 많습니다. 잠시 후 다시 시도해 주세요"}, {status:429});
     await ensureTables(sql);
     await ensureUserColumns(sql);
     const found = await sql`SELECT id, password FROM users WHERE LOWER(email)=${cleanOld} LIMIT 1`;
