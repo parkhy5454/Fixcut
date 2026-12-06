@@ -901,7 +901,7 @@ export default function Page(){
     <main className="min-h-screen bg-[#FFF9E6] pb-[96px] overflow-x-hidden">
       <div className="max-w-[480px] mx-auto px-5 py-5">
         <div className="flex justify-between items-center">
-          <div className="flex items-center gap-2"><div className="w-7 h-7 bg-[#3D2C00] rounded-lg flex items-center justify-center text-white font-black">F</div><span className="font-black">FIXCUT</span>{isAdmin && <span className="ml-1 text-[9px] bg-red-500 text-white px-2 py-0.5 rounded-full">ADMIN</span>}</div>
+          <div className="flex items-center gap-2"><div className="w-[42px] h-[42px] bg-[#3D2C00] rounded-[10px] flex items-center justify-center text-[#FFD23F] font-black tracking-tight">FC</div><span className="font-black">FIXCUT</span>{isAdmin && <span className="ml-1 text-[9px] bg-red-500 text-white px-2 py-0.5 rounded-full">ADMIN</span>}</div>
           <div className="flex items-center gap-2">{auth ? <><span className="text-[12px] font-bold">{auth.name}님</span><button onClick={()=>{localStorage.removeItem("fixcut_auth"); localStorage.removeItem("fixcut_token"); localStorage.removeItem("fixcut_otp"); setAuth(null); setMyRecords([]); setTab("home");}} className="text-[11px] bg-black/5 px-3 py-1 rounded-full">로그아웃</button></> : <><button onClick={()=>setShowAuth("login")} className="text-[12px] font-bold">로그인</button><button onClick={()=>setShowAuth("signup")} className="text-[12px] bg-[#3D2C00] text-white px-4 py-1.5 rounded-full font-bold">회원가입</button></>}</div>
         </div>
 
