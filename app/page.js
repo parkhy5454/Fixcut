@@ -1025,7 +1025,7 @@ export default function Page(){
           </div>}
         </div>}
 
-        {tab==="saving" && <div className="mt-6">{!result ? <div className="text-center py-20"><div className="text-[14px] font-bold">진단 먼저 해주세요</div><button onClick={()=>{setTab("diag"); setStep(1);}} className="mt-4 bg-[#3D2C00] text-white rounded-full px-6 py-2 text-[13px]">진단하기</button></div> : <div><h2 className="text-[26px] font-black">월 약 {formatComma(result.total)}원 절약 <span className="text-[13px] font-bold text-black/60">(추정)</span></h2><p className="text-[13px] text-black/70 mt-1">아래 방법으로 절약할 수 있어요</p>
+        {tab==="saving" && <div className="mt-6">{!result ? <div className="text-center py-20"><div className="text-[18px] font-bold">진단 먼저 해주세요</div><button onClick={()=>{setTab("diag"); setStep(1);}} className="mt-4 bg-[#3D2C00] text-white rounded-full px-6 py-2 text-[13px]">진단하기</button></div> : <div><h2 className="text-[26px] font-black">월 약 {formatComma(result.total)}원 절약 <span className="text-[13px] font-bold text-black/60">(추정)</span></h2><p className="text-[13px] text-black/70 mt-1">아래 방법으로 절약할 수 있어요</p>
           {auth && referralCode && <div className="mb-4 rounded-2xl bg-gradient-to-br from-amber-300 to-orange-400 p-4">
             <div className="text-[14px] font-black">친구 1명 추천하면 나도 1,900포인트, 친구도 1,900포인트</div>
             <div className="text-[12px] mt-1">포인트로 상세 리포트를 열람할 수 있어요 · 내 추천 코드 <b>{referralCode}</b></div>
