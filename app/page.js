@@ -942,7 +942,6 @@ export default function Page(){
               ? <button onClick={unlockWithPoints} className="mt-3 w-full bg-[#3D2C00] text-white rounded-full py-3 font-bold text-[14px]">3,900포인트로 열람하기</button>
               : <button onClick={shareKakao} className="mt-3 w-full bg-[#3D2C00] text-white rounded-full py-3 font-bold text-[14px]">친구 추천하고 포인트 받기</button>}
             {unlockErr && <div className="mt-2 text-[12px] text-red-500">{unlockErr}</div>}
-            <button disabled className="mt-2 w-full bg-black/10 text-black/60 rounded-full py-3 font-bold text-[14px]">3,900원 바로 결제 (준비 중)</button>
           </div>}
           {canSeeFull && <>
           <button onClick={()=>setShowDetail(v=>!v)} className="w-full mb-3 bg-black/5 rounded-2xl py-3 text-[13px] font-bold">{showDetail?"상세 분석 접기 ▴":"상세 분석 보기 ▾"}</button>
