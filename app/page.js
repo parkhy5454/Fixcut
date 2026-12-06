@@ -333,7 +333,7 @@ function YearEndTaxCard(){
       {room > 0 ? <div className="text-[14px] text-black/70">남은 한도 {won(room)}을 12월 31일 전에 채우면 약 <b>{won(roomBenefit)}</b> 더 돌려받을 수 있어요.</div>
         : <div className="text-[14px] text-black/70">올해 한도를 모두 채웠어요.</div>}
     </div>}
-    <div className="text-[12px] text-black/70 leading-relaxed">참고용 계산입니다. 실제 공제는 연말정산 또는 납입 증명서 기준이며, 세율과 한도는 세법 개정에 따라 바뀔 수 있어 확인이 필요합니다.</div>
+    <div className="text-[12px] text-black/70 leading-relaxed">참고용 계산으로 실제 공제는 연말정산/납입 증명서 기준이며, 세율/한도는 세법 따라 바뀔 수 있음</div>
   </div>;
 }
 
