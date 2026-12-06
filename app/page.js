@@ -88,9 +88,9 @@ const Icons = {
 };
 
 const TabIcon = ({active, color, children}) => (
-  <div className={"w-11 h-8 rounded-2xl flex items-center justify-center transition-all duration-200 "+(active?"-translate-y-0.5":"")}
+  <div className={"w-14 h-10 rounded-2xl flex items-center justify-center transition-all duration-200 "+(active?"-translate-y-0.5":"")}
        style={{backgroundColor: active ? color+"1F" : "transparent"}}>
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={active ? color : "#9CA3AF"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{children}</svg>
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke={active ? color : "#9CA3AF"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{children}</svg>
   </div>
 );
 
@@ -1363,7 +1363,7 @@ export default function Page(){
         {NAV.map(n=>{const on=tab===n.key; return (
           <button key={n.key} onClick={()=>setTab(n.key)} className="flex flex-col items-center pt-1 gap-0.5 relative">
             <TabIcon active={on} color={n.color}>{n.icon}</TabIcon>
-            <span className="text-[12px] font-bold transition-colors" style={{color: on ? n.color : "#9CA3AF"}}>{n.label}</span>
+            <span className="text-[14px] font-bold transition-colors" style={{color: on ? n.color : "#9CA3AF"}}>{n.label}</span>
             {n.key==="referral" && auth && myReferrals.length>0 && <span className="absolute top-0 right-3 w-2 h-2 bg-red-500 rounded-full"></span>}
           </button>
         ); })}
