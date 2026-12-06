@@ -183,13 +183,13 @@ function MemberExtras({ email }){
     {msg && <div className="text-[12px] font-bold bg-black/5 rounded-xl px-4 py-3">{msg}</div>}
     <div className="border rounded-2xl p-5 space-y-2">
       <div className="flex justify-between items-center"><div className="font-black text-[14px]">금리 변화 알림 (무료)</div><button onClick={toggleAlert} className={"text-[12px] font-bold rounded-full px-4 py-1.5 "+(optIn?"bg-[#3D2C00] text-white":"bg-black/5")}>{optIn?"켜짐":"꺼짐"}</button></div>
-      <div className="text-[11px] text-black/70">주택담보·신용대출 최저 금리가 0.1%p 이상 바뀌면 이메일로 알려 드려요.</div>
+      <div className="text-[12px] text-black/70">주택담보·신용대출 최저 금리가 0.1%p 이상 바뀌면 이메일로 알려 드려요.</div>
     </div>
     <div className="border rounded-2xl p-5 space-y-3">
       <div className="font-black text-[14px]">가족 합산</div>
-      <div className="text-[11px] text-black/70">가족이 서로 수락하면 최근 진단의 절약 가능 금액을 한 화면에 모아 봐요. 가입된 이메일로만 요청할 수 있어요.</div>
+      <div className="text-[12px] text-black/70">가족이 서로 수락하면 최근 진단의 절약 가능 금액을 한 화면에 모아 봐요. 가입된 이메일로만 요청할 수 있어요.</div>
       <div className="flex gap-2">
-        <input value={target} onChange={e=>setTarget(e.target.value)} placeholder="가족의 가입 이메일" className="flex-1 bg-white border rounded-xl px-3 py-2 text-[13px]"/>
+        <input value={target} onChange={e=>setTarget(e.target.value)} placeholder="가족의 가입 이메일" className="flex-1 bg-white border rounded-xl px-3 py-2 text-[14px]"/>
         <button onClick={invite} className="bg-[#3D2C00] text-white rounded-full px-4 text-[12px] font-bold">요청</button>
       </div>
       {members.map(m=><div key={m.id} className="flex justify-between items-center bg-black/5 rounded-xl px-3 py-2 text-[12px]">
@@ -200,26 +200,26 @@ function MemberExtras({ email }){
           <button onClick={()=>familyAction("remove", m.id)} className="bg-black/10 rounded-full px-3 py-1 font-bold">끊기</button>
         </div>
       </div>)}
-      {family && <div className="text-[13px] font-bold">가족 합산 절약 가능 금액: {won(family.familyTotal)}</div>}
+      {family && <div className="text-[14px] font-bold">가족 합산 절약 가능 금액: {won(family.familyTotal)}</div>}
     </div>
     <div className="border rounded-2xl p-5 space-y-2">
       <div className="flex justify-between items-center"><div className="font-black text-[14px]">열람권</div><div className="text-[12px] font-bold">보유 {tickets}장</div></div>
-      <div className="text-[11px] text-black/70">열람권 1장으로 30일 동안 전체 항목과 체크리스트를 볼 수 있어요. 포인트를 쓰지 않아요.</div>
-      <button onClick={useTicket} disabled={tickets<1} className="w-full bg-[#3D2C00] text-white rounded-full py-3 font-bold text-[13px] disabled:opacity-40">열람권 1장 사용</button>
-      <button disabled className="w-full bg-black/5 text-black/60 rounded-full py-3 font-bold text-[13px]">열람권 패키지 구매 (결제 준비 중)</button>
+      <div className="text-[12px] text-black/70">열람권 1장으로 30일 동안 전체 항목과 체크리스트를 볼 수 있어요. 포인트를 쓰지 않아요.</div>
+      <button onClick={useTicket} disabled={tickets<1} className="w-full bg-[#3D2C00] text-white rounded-full py-3 font-bold text-[14px] disabled:opacity-40">열람권 1장 사용</button>
+      <button disabled className="w-full bg-black/5 text-black/60 rounded-full py-3 font-bold text-[14px]">열람권 패키지 구매 (결제 준비 중)</button>
     </div>
     <div id="feedback-box" className="border rounded-2xl p-5 space-y-3">
       <div className="font-black text-[14px]">문의·건의·버그 신고</div>
-      <div className="text-[11px] text-black/70">운영팀이 확인하고 답변이 필요하면 가입 이메일로 연락드려요.</div>
+      <div className="text-[12px] text-black/70">운영팀이 확인하고 답변이 필요하면 가입 이메일로 연락드려요.</div>
       <div className="flex gap-2 flex-wrap">{["문의","건의","버그 신고","개선 요청"].map(c=><button key={c} onClick={()=>setFbCat(c)} className={"px-3 py-1.5 rounded-full text-[12px] font-bold border "+(fbCat===c?"bg-[#3D2C00] text-white":"bg-white")}>{c}</button>)}</div>
-      <textarea value={fbBody} onChange={e=>setFbBody(e.target.value)} maxLength={1000} rows={4} placeholder="내용을 5자 이상 적어 주세요" className="w-full bg-white border rounded-xl px-3 py-2 text-[13px]"/>
+      <textarea value={fbBody} onChange={e=>setFbBody(e.target.value)} maxLength={1000} rows={4} placeholder="내용을 5자 이상 적어 주세요" className="w-full bg-white border rounded-xl px-3 py-2 text-[14px]"/>
       <div className="flex justify-between items-center">
-        <div className="text-[11px] text-black/60">{fbBody.length}/1,000</div>
+        <div className="text-[12px] text-black/60">{fbBody.length}/1,000</div>
         <button disabled={fbBusy || fbBody.trim().length<5} onClick={submitFeedback} className="bg-[#3D2C00] text-white rounded-full px-5 py-2 text-[12px] font-bold disabled:opacity-40">보내기</button>
       </div>
       {fbMsg && <div className="text-[12px] font-bold">{fbMsg}</div>}
       {myFb.length>0 && <div className="pt-3 border-t space-y-2">
-        <div className="font-black text-[13px]">내 문의 내역</div>
+        <div className="font-black text-[14px]">내 문의 내역</div>
         {myFb.map(f=><div key={f.id} className="bg-black/5 rounded-xl p-3 text-[12px] space-y-1">
           <div className="font-bold">[{f.category}] <span className="text-black/60">{f.status==="done"?"답변 완료":"접수됨"}</span></div>
           <div className="whitespace-pre-wrap">{f.body}</div>
@@ -269,7 +269,7 @@ function AdminExtras(){
   };
   return <div className="mt-4 border rounded-2xl p-4 space-y-3">
     <div className="font-black text-[14px]">추천 보상 보류 ({holds.length}건)</div>
-    <div className="text-[11px] text-black/70">남용이 의심되어 적립이 멈춘 추천입니다. 확인 후 승인하면 대기 포인트로 바뀌고, 반려하면 적립되지 않아요.</div>
+    <div className="text-[12px] text-black/70">남용이 의심되어 적립이 멈춘 추천입니다. 확인 후 승인하면 대기 포인트로 바뀌고, 반려하면 적립되지 않아요.</div>
     {holds.length===0 && <div className="text-[12px] text-black/60">보류된 추천이 없습니다</div>}
     {holds.map(h=><div key={h.id} className="bg-black/5 rounded-xl p-3 text-[12px] space-y-1">
       <div className="font-bold">{h.email} · {h.amount.toLocaleString("ko-KR")}P ({h.reason==="referral_referrer"?"추천인":"추천받은 사람"})</div>
@@ -277,7 +277,7 @@ function AdminExtras(){
       <div className="flex gap-2 pt-1"><button onClick={()=>act(h.id,"release")} className="bg-[#3D2C00] text-white rounded-full px-3 py-1 font-bold">승인</button><button onClick={()=>act(h.id,"reject")} className="bg-black/10 rounded-full px-3 py-1 font-bold">반려</button></div>
     </div>)}
     <div className="pt-3 border-t space-y-2">
-      <div className="font-black text-[13px]">접수된 문의 ({fbList.filter(x=>x.status==="open").length}건 미처리)</div>
+      <div className="font-black text-[14px]">접수된 문의 ({fbList.filter(x=>x.status==="open").length}건 미처리)</div>
       {fbList.length===0 && <div className="text-[12px] text-black/60">접수된 문의가 없습니다</div>}
       {replyMsg && <div className="text-[12px] font-bold">{replyMsg}</div>}
       {fbList.map(f=><div key={f.id} className={"rounded-xl p-3 text-[12px] space-y-1 "+(f.status==="done"?"bg-black/5 opacity-60":"bg-white border")}>
@@ -290,10 +290,10 @@ function AdminExtras(){
       </div>)}
     </div>
     <div className="pt-3 border-t space-y-2">
-      <div className="font-black text-[13px]">열람권 지급</div>
+      <div className="font-black text-[14px]">열람권 지급</div>
       <div className="flex gap-2">
-        <input value={email} onChange={e=>setEmail(e.target.value)} placeholder="회원 이메일" className="flex-1 bg-white border rounded-xl px-3 py-2 text-[13px]"/>
-        <input value={count} onChange={e=>setCount(e.target.value.replace(/\D/g,""))} inputMode="numeric" className="w-16 bg-white border rounded-xl px-2 py-2 text-[13px]"/>
+        <input value={email} onChange={e=>setEmail(e.target.value)} placeholder="회원 이메일" className="flex-1 bg-white border rounded-xl px-3 py-2 text-[14px]"/>
+        <input value={count} onChange={e=>setCount(e.target.value.replace(/\D/g,""))} inputMode="numeric" className="w-16 bg-white border rounded-xl px-2 py-2 text-[14px]"/>
         <button onClick={grant} className="bg-[#3D2C00] text-white rounded-full px-4 text-[12px] font-bold">지급</button>
       </div>
     </div>
@@ -324,12 +324,12 @@ function YearEndTaxCard(){
   const comma = (raw) => { const d = String(raw).replace(/[^0-9]/g,""); return d ? Number(d).toLocaleString("ko-KR") : ""; };
   const input = (v, set, ph) => <input value={v} onChange={e=>set(comma(e.target.value))} inputMode="numeric" placeholder={ph} className="w-full bg-white border rounded-xl px-4 py-3.5 text-[16px]"/>;
   return <div className="mt-4 border rounded-[24px] p-5 space-y-3">
-    <div className="flex justify-between items-center"><div className="font-black text-[18px]">연말 세액공제 체크</div><div className="text-[11px] font-bold bg-[#3D2C00] text-white px-3 py-1 text-[12px] rounded-full">연말까지 D-{dday}</div></div>
+    <div className="flex justify-between items-center"><div className="font-black text-[18px]">연말 세액공제 체크</div><div className="text-[12px] font-bold bg-[#3D2C00] text-white px-3 py-1 text-[12px] rounded-full">연말까지 D-{dday}</div></div>
     <div><div className="text-[14px] font-bold text-black/80 mb-1.5">올해 연금저축 납입액 (한도 600만원)</div>{input(pension, setPension, "예: 3000000")}</div>
     <div><div className="text-[14px] font-bold text-black/80 mb-1.5">올해 IRP 납입액 (합산 한도 900만원)</div>{input(irp, setIrp, "예: 0")}</div>
     <div><div className="text-[14px] font-bold text-black/80 mb-1.5">연간 총급여 (세율 구간 확인용)</div>{input(salary, setSalary, "예: 50000000")}</div>
     {s > 0 && <div className="bg-black/5 rounded-2xl p-4 space-y-1">
-      <div className="text-[15px]">올해 공제 대상 <b>{won(total)}</b> · 예상 세액공제 <b>{won(deduction)}</b> ({rate===0.165?"16.5%":"13.2%"} 적용)</div>
+      <div className="text-[16px]">올해 공제 대상 <b>{won(total)}</b> · 예상 세액공제 <b>{won(deduction)}</b> ({rate===0.165?"16.5%":"13.2%"} 적용)</div>
       {room > 0 ? <div className="text-[14px] text-black/70">남은 한도 {won(room)}을 12월 31일 전에 채우면 약 <b>{won(roomBenefit)}</b> 더 돌려받을 수 있어요.</div>
         : <div className="text-[14px] text-black/70">올해 한도를 모두 채웠어요.</div>}
     </div>}
@@ -698,7 +698,7 @@ export default function Page(){
   };
 
   const snapInputs=(f)=>({carrier:f.carrier, phoneFee:f.phoneFee, dataUsage:f.dataUsage, ott:f.ott, ottAction:f.ottAction, loans:f.loans, deposits:f.deposits, pensions:f.pensions});
-  const chgBadge=(keys)=> (savedInputs && keys.some(k=>JSON.stringify(form[k])!==JSON.stringify(savedInputs[k]))) ? <span className="ml-2 align-middle text-[10px] font-black text-white bg-[#7c3aed] px-2 py-0.5 rounded-full">변경됨</span> : null;
+  const chgBadge=(keys)=> (savedInputs && keys.some(k=>JSON.stringify(form[k])!==JSON.stringify(savedInputs[k]))) ? <span className="ml-2 align-middle text-[12px] font-black text-white bg-[#7c3aed] px-2 py-0.5 rounded-full">변경됨</span> : null;
   // 이전 진단과 항목별로 무엇이 바뀌었는지 (통신·OTT·대출·예금·연금)
   const diffInputs = (prev, cur) => {
     const labels = {carrier:"통신사", phoneFee:"통신 요금", dataUsage:"데이터 사용량", ott:"OTT 구독", loans:"대출", deposits:"예금", pensions:"연금"};
@@ -738,8 +738,8 @@ export default function Page(){
     const tot=save+gain;
     const wrap=dark?"bg-[#3D2C00] text-white":"bg-gray-50 text-black";
     const sub=dark?"text-white/60":"text-black/70";
-    const row=(label,v,big)=><div className="flex justify-between items-baseline gap-2"><span className={"text-[12px] "+sub}>{label}</span><span className={"font-black whitespace-nowrap "+(big?"text-[18px]":"text-[13px]")}>{formatComma(v)}원<span className={"text-[10px] font-bold ml-1 "+sub}>(연 {formatComma(v*12)}원)</span></span></div>;
-    return <div className={"rounded-2xl p-4 space-y-1.5 "+wrap}>{row("절약 총액 (월)",save,false)}{row("수익 총액 (월)",gain,false)}{!hideTotal && <div className={"border-t pt-2 mt-1 "+(dark?"border-white/20":"border-black/10")}>{row("전체 수익 (월)",tot,true)}</div>}<div className={"text-[10px] "+sub}>연 금액은 현재 조건이 1년 유지된다고 가정한 추정치입니다.</div></div>;
+    const row=(label,v,big)=><div className="flex justify-between items-baseline gap-2"><span className={"text-[12px] "+sub}>{label}</span><span className={"font-black whitespace-nowrap "+(big?"text-[18px]":"text-[14px]")}>{formatComma(v)}원<span className={"text-[12px] font-bold ml-1 "+sub}>(연 {formatComma(v*12)}원)</span></span></div>;
+    return <div className={"rounded-2xl p-4 space-y-1.5 "+wrap}>{row("절약 총액 (월)",save,false)}{row("수익 총액 (월)",gain,false)}{!hideTotal && <div className={"border-t pt-2 mt-1 "+(dark?"border-white/20":"border-black/10")}>{row("전체 수익 (월)",tot,true)}</div>}<div className={"text-[12px] "+sub}>연 금액은 현재 조건이 1년 유지된다고 가정한 추정치입니다.</div></div>;
   };
   const instField=(item, options, patch)=>{
     const isCustom=!!item.instCustom;
@@ -902,38 +902,38 @@ export default function Page(){
     <main className="min-h-screen bg-[#FFF9E6] pb-[96px] overflow-x-hidden">
       <div className="max-w-[480px] mx-auto px-5 py-5">
         <div className="flex justify-between items-center">
-          <div className="flex items-center gap-2"><div className="w-[42px] h-[42px] bg-[#3D2C00] rounded-[10px] flex items-center justify-center text-[#FFD23F] font-black tracking-tight">FC</div><span className="font-black">FIXCUT</span>{isAdmin && <span className="ml-1 text-[9px] bg-red-500 text-white px-2 py-0.5 rounded-full">ADMIN</span>}</div>
-          <div className="flex items-center gap-2">{auth ? <><span className="text-[12px] font-bold">{auth.name}님</span><button onClick={()=>{localStorage.removeItem("fixcut_auth"); localStorage.removeItem("fixcut_token"); localStorage.removeItem("fixcut_otp"); setAuth(null); setMyRecords([]); setTab("home");}} className="text-[11px] bg-black/5 px-3 py-1 rounded-full">로그아웃</button></> : <><button onClick={()=>setShowAuth("login")} className="text-[12px] font-bold">로그인</button><button onClick={()=>setShowAuth("signup")} className="text-[12px] bg-[#3D2C00] text-white px-4 py-1.5 rounded-full font-bold">회원가입</button></>}</div>
+          <div className="flex items-center gap-2"><div className="w-[42px] h-[42px] bg-[#3D2C00] rounded-[10px] flex items-center justify-center text-[#FFD23F] font-black tracking-tight">FC</div><span className="font-black">FIXCUT</span>{isAdmin && <span className="ml-1 text-[12px] bg-red-500 text-white px-2 py-0.5 rounded-full">ADMIN</span>}</div>
+          <div className="flex items-center gap-2">{auth ? <><span className="text-[12px] font-bold">{auth.name}님</span><button onClick={()=>{localStorage.removeItem("fixcut_auth"); localStorage.removeItem("fixcut_token"); localStorage.removeItem("fixcut_otp"); setAuth(null); setMyRecords([]); setTab("home");}} className="text-[12px] bg-black/5 px-3 py-1 rounded-full">로그아웃</button></> : <><button onClick={()=>setShowAuth("login")} className="text-[12px] font-bold">로그인</button><button onClick={()=>setShowAuth("signup")} className="text-[12px] bg-[#3D2C00] text-white px-4 py-1.5 rounded-full font-bold">회원가입</button></>}</div>
         </div>
 
         {tab==="home" && <div className="mt-8">
           <div className="bg-[#FFD23F] text-[#1A1A1A] rounded-[28px] p-7"><h1 className="text-[30px] font-black leading-[1.1]">매달 새는 고정비,<br/><span className="text-[#B45309]">지금 찾아보세요</span></h1><button onClick={()=>{setTab("diag"); setStep(1);}} className="mt-6 bg-white text-black rounded-full px-6 py-3.5 font-black w-full">무료 진단 시작하기</button></div>
-          {auth && <div className="mt-4 bg-gradient-to-br from-amber-300 to-orange-400 rounded-[24px] p-5 flex justify-between items-center"><div><div className="text-[11px] font-black bg-[#3D2C00] text-white px-2 py-0.5 rounded-full inline-block">친구 추천 이벤트</div><div className="font-black text-[16px] mt-2 leading-tight">친구 추천하면<br/>둘 다 1,900포인트 지급!</div><div className="text-[11px] mt-1 opacity-70">내 코드: {referralCode}</div></div><button onClick={()=>setTab("referral")} className="bg-[#3D2C00] text-white rounded-full px-4 py-2.5 text-[12px] font-black">공유하기</button></div>}
+          {auth && <div className="mt-4 bg-gradient-to-br from-amber-300 to-orange-400 rounded-[24px] p-5 flex justify-between items-center"><div><div className="text-[12px] font-black bg-[#3D2C00] text-white px-2 py-0.5 rounded-full inline-block">친구 추천 이벤트</div><div className="font-black text-[16px] mt-2 leading-tight">친구 추천하면<br/>둘 다 1,900포인트 지급!</div><div className="text-[12px] mt-1 opacity-70">내 코드: {referralCode}</div></div><button onClick={()=>setTab("referral")} className="bg-[#3D2C00] text-white rounded-full px-4 py-2.5 text-[12px] font-black">공유하기</button></div>}
           <YearEndTaxCard/>
         </div>}
 
         {tab==="diag" && <div className="mt-6">
           <div className="w-full h-1.5 bg-black/5 rounded-full"><div className="h-full bg-[#3D2C00] transition-all" style={{width: widthPercent}}></div></div>
-          <div className="mt-2 flex justify-between text-[15px] font-bold text-black/60"><span className={step>=1?"text-black font-bold":""}>이름</span><span className={step>=2?"text-black font-bold":""}>통신비</span><span className={step>=3?"text-black font-bold":""}>구독</span><span className={step>=4?"text-black font-bold":""}>대출</span><span className={step>=5?"text-black font-bold":""}>예/적금</span><span className={step>=6?"text-black font-bold":""}>연금</span></div>
+          <div className="mt-2 flex justify-between text-[16px] font-bold text-black/60"><span className={step>=1?"text-black font-bold":""}>이름</span><span className={step>=2?"text-black font-bold":""}>통신비</span><span className={step>=3?"text-black font-bold":""}>구독</span><span className={step>=4?"text-black font-bold":""}>대출</span><span className={step>=5?"text-black font-bold":""}>예/적금</span><span className={step>=6?"text-black font-bold":""}>연금</span></div>
           
-          {step===1 && <div className="mt-8"><h2 className="text-[26px] font-black">이름을 알려주세요</h2><p className="text-[13px] text-black/70 mt-1">절약 결과를 저장할 때 필요해요</p><input value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="박현용" className="mt-4 w-full bg-gray-50 border rounded-2xl px-6 py-5 text-[18px] font-bold"/><button onClick={()=>{if(!form.name) return alert("이름 입력"); setStep(2);}} className="mt-6 w-full bg-[#3D2C00] text-white rounded-full py-4 font-bold">다음</button></div>}
+          {step===1 && <div className="mt-8"><h2 className="text-[26px] font-black">이름을 알려주세요</h2><p className="text-[14px] text-black/70 mt-1">절약 결과를 저장할 때 필요해요</p><input value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="박현용" className="mt-4 w-full bg-gray-50 border rounded-2xl px-6 py-5 text-[18px] font-bold"/><button onClick={()=>{if(!form.name) return alert("이름 입력"); setStep(2);}} className="mt-6 w-full bg-[#3D2C00] text-white rounded-full py-4 font-bold">다음</button></div>}
 
           {step===2 && <div className="mt-8">
             <h2 className="text-[26px] font-black leading-tight">통신비 정보 입력</h2>
             <div className="mt-6 space-y-5">
               <div>
-                <div className="text-[15px] font-bold mb-2.5">통신사{chgBadge(["carrier"])}</div>
+                <div className="text-[16px] font-bold mb-2.5">통신사{chgBadge(["carrier"])}</div>
                 <div className="grid grid-cols-4 gap-2">{["SKT","KT","LGU+","알뜰폰"].map(c=><button key={c} onClick={()=>setForm({...form,carrier:c})} className={"py-3 rounded-xl border font-bold text-[14px] "+(form.carrier===c?"bg-[#3D2C00] text-white border-black":"bg-white")}>{c}</button>)}</div>
               </div>
               <div>
-                <div className="text-[15px] font-bold mb-2.5">현재 요금제 금액{chgBadge(["phoneFee"])}</div>
+                <div className="text-[16px] font-bold mb-2.5">현재 요금제 금액{chgBadge(["phoneFee"])}</div>
                 <div className="relative">
                   <input value={form.phoneFee} onChange={e=>{const raw=e.target.value.replace(/[^0-9]/g,""); if(raw===""){setForm({...form,phoneFee:""}); return;} const num=Number(raw); setForm({...form,phoneFee:formatComma(num)});}} placeholder="69,000" inputMode="numeric" className="w-full bg-gray-50 border rounded-2xl px-5 py-4 pr-12 text-[18px] font-bold"/>
                   <span className="absolute right-5 top-1/2 -translate-y-1/2 text-[14px] font-bold text-black/60">원</span>
                 </div>
               </div>
               <div>
-                <div className="text-[15px] font-bold mb-2.5">월 데이터 사용량{chgBadge(["dataUsage"])}</div>
+                <div className="text-[16px] font-bold mb-2.5">월 데이터 사용량{chgBadge(["dataUsage"])}</div>
                 <div className="relative">
                   <input value={form.dataUsage} onChange={e=>{const raw=e.target.value.replace(/[^0-9]/g,""); if(raw===""){setForm({...form,dataUsage:""}); return;} setForm({...form,dataUsage:raw});}} placeholder="11" inputMode="numeric" className="w-full bg-gray-50 border rounded-2xl px-5 py-4 pr-12 text-[18px] font-bold"/>
                   <span className="absolute right-5 top-1/2 -translate-y-1/2 text-[14px] font-bold text-black/60">GB</span>
@@ -953,13 +953,13 @@ export default function Page(){
 
           {step===4 && <div className="mt-8">
             <h2 className="text-[26px] font-black leading-tight">대출 정보 입력{chgBadge(["loans"])}</h2>
-            <p className="text-[15px] text-black/70 mt-1">여러 건이면 + 버튼으로 추가 (없으면 비워두고 결과 보기)</p>
+            <p className="text-[16px] text-black/70 mt-1">여러 건이면 + 버튼으로 추가 (없으면 비워두고 결과 보기)</p>
             <div className="mt-6 space-y-4">
               {form.loans.map((loan, idx)=>(
                 <div key={idx} className="bg-gray-50 border rounded-[20px] p-4 relative">
                   <div className="flex justify-between items-center mb-3">
                     <div className="text-[14px] font-black bg-[#3D2C00] text-white px-3 py-1 rounded-full">대출 {idx+1}</div>
-                    {form.loans.length>1 && <button onClick={()=>{const newLoans=form.loans.filter((_,i)=>i!==idx); setForm({...form, loans:newLoans});}} className="text-[13px] bg-red-50 text-red-500 border border-red-200 px-3 py-1 rounded-full font-bold">삭제</button>}
+                    {form.loans.length>1 && <button onClick={()=>{const newLoans=form.loans.filter((_,i)=>i!==idx); setForm({...form, loans:newLoans});}} className="text-[14px] bg-red-50 text-red-500 border border-red-200 px-3 py-1 rounded-full font-bold">삭제</button>}
                   </div>
                   <div className="space-y-3">
                     <select value={loan.kind||""} onChange={e=>{const nl=[...form.loans]; nl[idx].kind=e.target.value; setForm({...form, loans:nl});}} className="w-full bg-white border rounded-xl px-4 py-3.5 text-[16px] font-bold">
@@ -975,11 +975,11 @@ export default function Page(){
                     <div className="grid grid-cols-2 gap-2 min-w-0">
                       <div className="relative min-w-0">
                         <input value={loan.amount} onChange={e=>{const raw=e.target.value.replace(/[^0-9]/g,""); const nl=[...form.loans]; if(raw===""){nl[idx].amount="";} else {nl[idx].amount=formatComma(Number(raw));} setForm({...form, loans:nl});}} placeholder="30,000,000" inputMode="numeric" className="w-full bg-white border rounded-xl px-4 py-3.5 pr-8 text-[16px] font-bold"/>
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[13px] font-bold text-black/60">원</span>
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[14px] font-bold text-black/60">원</span>
                       </div>
                       <div className="relative min-w-0">
                         <input value={loan.rate} onChange={e=>{let v=e.target.value.replace(/[^0-9.]/g,""); const parts=v.split("."); if(parts.length>2) v=parts[0]+"."+parts.slice(1).join(""); const nl=[...form.loans]; nl[idx].rate=v; setForm({...form, loans:nl});}} placeholder="4.8" inputMode="decimal" className="w-full bg-white border rounded-xl px-4 py-3.5 pr-8 text-[16px] font-bold"/>
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[13px] font-bold text-black/60">%</span>
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[14px] font-bold text-black/60">%</span>
                       </div>
                     </div>
                   </div>
@@ -1008,11 +1008,11 @@ export default function Page(){
           </div>}
           {step===6 && <div className="mt-8">
             <h2 className="text-[26px] font-black leading-tight">연금 정보 입력{chgBadge(["pensions"])}</h2>
-            <p className="text-[15px] text-black/70 mt-1">연금저축이나 퇴직연금(IRP)에 가입해 있으면 입력하세요. 없으면 비워두고 결과 보기</p>
+            <p className="text-[16px] text-black/70 mt-1">연금저축이나 퇴직연금(IRP)에 가입해 있으면 입력하세요. 없으면 비워두고 결과 보기</p>
             <div className="mt-6 space-y-4">
               {(form.pensions || []).map((pen, idx)=>(
                 <div key={idx} className="border rounded-2xl p-4 space-y-2">
-                  <div className="flex justify-between items-center"><span className="text-[14px] font-bold text-black/70">연금 {idx+1}</span><button onClick={()=>setForm({...form, pensions:(form.pensions||[]).filter((_,i)=>i!==idx)})} className="text-[13px] bg-red-50 text-red-500 border border-red-100 rounded-full px-3 py-1">삭제</button></div>
+                  <div className="flex justify-between items-center"><span className="text-[14px] font-bold text-black/70">연금 {idx+1}</span><button onClick={()=>setForm({...form, pensions:(form.pensions||[]).filter((_,i)=>i!==idx)})} className="text-[14px] bg-red-50 text-red-500 border border-red-100 rounded-full px-3 py-1">삭제</button></div>
                   <select value={pen.kind||""} onChange={e=>{const np=[...(form.pensions||[])]; np[idx]={...np[idx], kind:e.target.value}; setForm({...form, pensions:np});}} className="w-full bg-white border rounded-xl px-4 py-3.5 text-[16px] font-bold"><option value="">종류 선택</option><option value="savings">연금저축</option><option value="irp_safe">퇴직연금 IRP (예금성 원리금보장)</option><option value="irp_risky">퇴직연금 IRP (원리금비보장)</option></select>
                   {instField(pen, penInstList(pen.kind), patch=>{const np=[...(form.pensions||[])]; np[idx]={...np[idx], ...patch}; setForm({...form, pensions:np});})}
                   <input value={pen.amount||""} onChange={e=>{const raw=e.target.value.replace(/[^0-9]/g,""); const np=[...(form.pensions||[])]; np[idx]={...np[idx], amount: raw===""?"":formatComma(Number(raw))}; setForm({...form, pensions:np});}} inputMode="numeric" placeholder="적립금 (원)" className="w-full bg-white border rounded-xl px-4 py-3.5 text-[16px] font-bold"/>
@@ -1025,17 +1025,17 @@ export default function Page(){
           </div>}
         </div>}
 
-        {tab==="saving" && <div className="mt-6">{!result ? <div className="text-center py-20"><div className="text-[18px] font-bold">진단 먼저 해주세요</div><button onClick={()=>{setTab("diag"); setStep(1);}} className="mt-4 bg-[#3D2C00] text-white rounded-full px-6 py-2 text-[13px]">진단하기</button></div> : <div><h2 className="text-[26px] font-black">월 약 {formatComma(result.total)}원 절약 <span className="text-[13px] font-bold text-black/60">(추정)</span></h2><p className="text-[13px] text-black/70 mt-1">아래 방법으로 절약할 수 있어요</p>
+        {tab==="saving" && <div className="mt-6">{!result ? <div className="text-center py-20"><div className="text-[18px] font-bold">진단 먼저 해주세요</div><button onClick={()=>{setTab("diag"); setStep(1);}} className="mt-4 bg-[#3D2C00] text-white rounded-full px-6 py-2 text-[14px]">진단하기</button></div> : <div><h2 className="text-[26px] font-black">월 약 {formatComma(result.total)}원 절약 <span className="text-[14px] font-bold text-black/60">(추정)</span></h2><p className="text-[14px] text-black/70 mt-1">아래 방법으로 절약할 수 있어요</p>
           {auth && referralCode && <div className="mb-4 rounded-2xl bg-gradient-to-br from-amber-300 to-orange-400 p-4">
             <div className="text-[14px] font-black">친구 1명 추천하면 나도 1,900포인트, 친구도 1,900포인트</div>
             <div className="text-[12px] mt-1">포인트로 상세 리포트를 열람할 수 있어요 · 내 추천 코드 <b>{referralCode}</b></div>
-            <div className="text-[11px] mt-1 opacity-80">친구가 이메일 인증과 첫 진단을 마쳐야 포인트가 적립됩니다</div>
+            <div className="text-[12px] mt-1 opacity-80">친구가 이메일 인증과 첫 진단을 마쳐야 포인트가 적립됩니다</div>
             <button onClick={shareKakao} className="mt-3 w-full bg-[#3D2C00] text-white rounded-full py-3 font-bold text-[14px]">친구에게 공유하기</button>
           </div>}
           {changeInfo?.items?.length>0 && <div className="mb-3 rounded-2xl border px-4 py-3 text-[12px] space-y-1">{changeInfo.items.map(x=><div key={x.label}><b>{x.label}</b> {x.text}</div>)}</div>}
-          {changeInfo && changeInfo.from!=null && changeInfo.from!==changeInfo.to && <div className="mb-3 rounded-2xl bg-[#f5f3ff] text-[#5b21b6] px-4 py-3 text-[13px] font-bold text-center">이전 절약 총액 {formatComma(changeInfo.from)}원 → 이번 {formatComma(changeInfo.to)}원 ({changeInfo.to>changeInfo.from?"+":"-"}{formatComma(Math.abs(changeInfo.to-changeInfo.from))}원)</div>}
+          {changeInfo && changeInfo.from!=null && changeInfo.from!==changeInfo.to && <div className="mb-3 rounded-2xl bg-[#f5f3ff] text-[#5b21b6] px-4 py-3 text-[14px] font-bold text-center">이전 절약 총액 {formatComma(changeInfo.from)}원 → 이번 {formatComma(changeInfo.to)}원 ({changeInfo.to>changeInfo.from?"+":"-"}{formatComma(Math.abs(changeInfo.to-changeInfo.from))}원)</div>}
           {profitBox(sumGain(result.details,false), sumGain(result.details,true), true)}
-          {!canSeeFull && <><button onClick={()=>setShowDetail(v=>!v)} className="mt-2 w-full bg-[#FFD23F] text-[#1A1A1A] border-2 border-[#3D2C00] rounded-2xl py-4 text-[15px] font-black shadow-md">{showDetail?"상세 내역 접기 ▴":"🔒 항목별 절감 방법·상세 체크리스트 보기 ▾"}</button>
+          {!canSeeFull && <><button onClick={()=>setShowDetail(v=>!v)} className="mt-2 w-full bg-[#FFD23F] text-[#1A1A1A] border-2 border-[#3D2C00] rounded-2xl py-4 text-[16px] font-black shadow-md">{showDetail?"상세 내역 접기 ▴":"🔒 항목별 절감 방법·상세 체크리스트 보기 ▾"}</button>
           {showDetail && <div className="mt-2 rounded-2xl border-2 border-dashed border-black/20 p-5 text-center">
             <div className="text-[14px] font-black">항목별 절감 방법과 상세 체크리스트</div>
             <div className="text-[12px] text-black/70 mt-1">3,900포인트로 30일 동안 열람할 수 있어요 · 보유 {formatComma(points.balance)}P</div>
@@ -1045,49 +1045,49 @@ export default function Page(){
             {unlockErr && <div className="mt-2 text-[12px] text-red-500">{unlockErr}</div>}
           </div>}</>}
           {canSeeFull && <>
-          <button onClick={()=>setShowDetail(v=>!v)} className="w-full mb-3 bg-black/5 rounded-2xl py-3 text-[13px] font-bold">{showDetail?"상세 분석 접기 ▴":"상세 분석 보기 ▾"}</button>
+          <button onClick={()=>setShowDetail(v=>!v)} className="w-full mb-3 bg-black/5 rounded-2xl py-3 text-[14px] font-bold">{showDetail?"상세 분석 접기 ▴":"상세 분석 보기 ▾"}</button>
           {showDetail && <div className="mb-4 space-y-3">
-            <div className="text-[13px] font-black">실행 체크리스트</div>
+            <div className="text-[14px] font-black">실행 체크리스트</div>
             <div className="text-[12px] text-black/70 -mt-2">절감액이 큰 항목부터 순서대로 진행하세요.</div>
-            {(result.details||[]).length===0 && <div className="text-center text-[13px] text-black/60 py-6">분석할 항목이 없습니다</div>}
+            {(result.details||[]).length===0 && <div className="text-center text-[14px] text-black/60 py-6">분석할 항목이 없습니다</div>}
             {[...(result.details||[])].sort((a,b)=>(b.save||0)-(a.save||0)).map((d,i)=>{
               const steps=ACTION_STEPS[d.cat]||["변경 전 약관과 해지 조건 확인","신청 후 적용일 확인"];
               return (
               <div key={i} className="border-2 border-black rounded-2xl p-4 bg-white">
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-black text-white bg-[#3D2C00] px-2 py-0.5 rounded-full">{i+1}순위</span>
-                  <span className="text-[11px] font-bold text-black/70">{d.cat}</span>
+                  <span className="text-[12px] font-black text-white bg-[#3D2C00] px-2 py-0.5 rounded-full">{i+1}순위</span>
+                  <span className="text-[12px] font-bold text-black/70">{d.cat}</span>
                 </div>
-                <div className="font-black text-[15px] mt-2">{d.title}</div>
-                <div className="text-[13px] font-bold mt-1 text-black/70">{d.gain?"+":"−"}{formatComma(d.save||0)}원/월 · 연 {formatComma((d.save||0)*12)}원</div>
+                <div className="font-black text-[16px] mt-2">{d.title}</div>
+                <div className="text-[14px] font-bold mt-1 text-black/70">{d.gain?"+":"−"}{formatComma(d.save||0)}원/월 · 연 {formatComma((d.save||0)*12)}원</div>
                 {d.desc && <div className="text-[12px] text-black/70 mt-1">{d.desc}</div>}
                 <div className="mt-3 space-y-1.5">
-                  {steps.map((st,j)=>(<div key={j} className="flex gap-2 text-[13px] leading-relaxed"><span className="font-black">☐</span><span>{st}</span></div>))}
+                  {steps.map((st,j)=>(<div key={j} className="flex gap-2 text-[14px] leading-relaxed"><span className="font-black">☐</span><span>{st}</span></div>))}
                 </div>
-                <div className="mt-3 text-[11px] text-black/60 leading-relaxed">{ACTION_GUIDE[d.cat] || "변경 전에 약관과 해지 조건을 확인하세요."}</div>
+                <div className="mt-3 text-[12px] text-black/60 leading-relaxed">{ACTION_GUIDE[d.cat] || "변경 전에 약관과 해지 조건을 확인하세요."}</div>
               </div>);
             })}
-            <div className="text-[11px] text-black/60 leading-relaxed">※ 금액과 조건은 시점에 따라 달라질 수 있으니 신청 전에 공식 페이지에서 확인하세요. 연간 금액은 현재 조건이 계속된다고 가정한 값입니다.</div>
+            <div className="text-[12px] text-black/60 leading-relaxed">※ 금액과 조건은 시점에 따라 달라질 수 있으니 신청 전에 공식 페이지에서 확인하세요. 연간 금액은 현재 조건이 계속된다고 가정한 값입니다.</div>
           </div>}
-          {(()=>{const G=["통신비","구독","대출","예/적금","연금"]; const map={통신:"통신비",OTT:"구독",담보:"대출",신용:"대출",전세:"대출",대출:"대출",예금:"예/적금",적금:"예/적금",연금:"연금"}; const sums={}; G.forEach(g=>sums[g]=0); result.details.forEach(d=>{const g=map[catOf(d)]; if(g) sums[g]+= d.gain? -d.save : d.save;}); return <div className="mt-4 grid grid-cols-5 gap-1 bg-[#3D2C00] text-white rounded-2xl p-3 text-center">{G.map(g=><div key={g} className="min-w-0"><div className="text-[12px] text-white/70">{g}</div><div className="text-[12px] font-black mt-1 break-all">{(sums[g]? (sums[g]>0? "−":"+")+formatComma(Math.abs(sums[g]))+"원" : "-")}</div></div>)}</div>;})()}<div className="mt-6 space-y-3">{sortDetails(result.details).filter(d=>!d.gain).map((d,i)=><div key={i} className="border rounded-2xl p-4 flex justify-between items-start gap-3"><div className="min-w-0"><div className="flex items-center gap-2"><span className="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#3D2C00] text-white">{catOf(d)}</span><span className="font-bold text-[14px]">{d.title}</span></div><div className="text-[11px] text-black/60 mt-1">{d.desc}</div></div><div className={"font-black text-[15px] whitespace-nowrap "+(d.gain?"text-emerald-600":"text-violet-600")}>{d.gain?"+":"−"}{formatComma(d.save)}원</div></div>)}{sumGain(result.details,false)>0 && <div className="flex justify-between items-center border-t pt-3 mt-1"><span className="font-bold text-[13px]">절감 합계</span><span className="font-black text-violet-600 text-[15px]">−{formatComma(sumGain(result.details,false))}원</span></div>}{sortDetails(result.details).filter(d=>d.gain).map((d,i)=><div key={i} className="border rounded-2xl p-4 flex justify-between items-start gap-3"><div className="min-w-0"><div className="flex items-center gap-2"><span className="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#3D2C00] text-white">{catOf(d)}</span><span className="font-bold text-[14px]">{d.title}</span></div><div className="text-[11px] text-black/60 mt-1">{d.desc}</div></div><div className={"font-black text-[15px] whitespace-nowrap "+(d.gain?"text-emerald-600":"text-violet-600")}>{d.gain?"+":"−"}{formatComma(d.save)}원</div></div>)}{sumGain(result.details,true)>0 && <div className="flex justify-between items-center border-t pt-3 mt-1"><span className="font-bold text-[13px]">수익 합계</span><span className="font-black text-emerald-600 text-[15px]">+{formatComma(sumGain(result.details,true))}원</span></div>}{result.details.length>0 && <div className="flex justify-between items-center border-t pt-4 mt-2"><span className="font-black text-[14px]">전체 수익 (월)</span><span className="font-black text-emerald-600 text-[16px]">+{formatComma(sumGain(result.details,false)+sumGain(result.details,true))}원<span className="text-[10px] font-bold ml-1 text-black/70">(연 {formatComma((sumGain(result.details,false)+sumGain(result.details,true))*12)}원)</span></span></div>}</div><button onClick={()=>setShowRef(!showRef)} className="mt-6 w-full border rounded-2xl py-3.5 font-bold text-[13px] flex justify-between items-center px-4 hover:bg-gray-50"><span>참고 금리 (저축·연금 비교)</span><span className="text-black/60">{showRef?"접기 ▲":"보기 ▼"}</span></button>
-          {showRef && (savingInfo.deposit?.baseTop || savingInfo.savings?.baseTop) && <div className="mt-6"><div className="text-[13px] font-black">저축 비교 <span className="text-[11px] font-bold text-black/60">(금감원 공시 기본금리 기준)</span></div>
+          {(()=>{const G=["통신비","구독","대출","예/적금","연금"]; const map={통신:"통신비",OTT:"구독",담보:"대출",신용:"대출",전세:"대출",대출:"대출",예금:"예/적금",적금:"예/적금",연금:"연금"}; const sums={}; G.forEach(g=>sums[g]=0); result.details.forEach(d=>{const g=map[catOf(d)]; if(g) sums[g]+= d.gain? -d.save : d.save;}); return <div className="mt-4 grid grid-cols-5 gap-1 bg-[#3D2C00] text-white rounded-2xl p-3 text-center">{G.map(g=><div key={g} className="min-w-0"><div className="text-[12px] text-white/70">{g}</div><div className="text-[12px] font-black mt-1 break-all">{(sums[g]? (sums[g]>0? "−":"+")+formatComma(Math.abs(sums[g]))+"원" : "-")}</div></div>)}</div>;})()}<div className="mt-6 space-y-3">{sortDetails(result.details).filter(d=>!d.gain).map((d,i)=><div key={i} className="border rounded-2xl p-4 flex justify-between items-start gap-3"><div className="min-w-0"><div className="flex items-center gap-2"><span className="shrink-0 text-[12px] font-bold px-2 py-0.5 rounded-full bg-[#3D2C00] text-white">{catOf(d)}</span><span className="font-bold text-[14px]">{d.title}</span></div><div className="text-[12px] text-black/60 mt-1">{d.desc}</div></div><div className={"font-black text-[16px] whitespace-nowrap "+(d.gain?"text-emerald-600":"text-violet-600")}>{d.gain?"+":"−"}{formatComma(d.save)}원</div></div>)}{sumGain(result.details,false)>0 && <div className="flex justify-between items-center border-t pt-3 mt-1"><span className="font-bold text-[14px]">절감 합계</span><span className="font-black text-violet-600 text-[16px]">−{formatComma(sumGain(result.details,false))}원</span></div>}{sortDetails(result.details).filter(d=>d.gain).map((d,i)=><div key={i} className="border rounded-2xl p-4 flex justify-between items-start gap-3"><div className="min-w-0"><div className="flex items-center gap-2"><span className="shrink-0 text-[12px] font-bold px-2 py-0.5 rounded-full bg-[#3D2C00] text-white">{catOf(d)}</span><span className="font-bold text-[14px]">{d.title}</span></div><div className="text-[12px] text-black/60 mt-1">{d.desc}</div></div><div className={"font-black text-[16px] whitespace-nowrap "+(d.gain?"text-emerald-600":"text-violet-600")}>{d.gain?"+":"−"}{formatComma(d.save)}원</div></div>)}{sumGain(result.details,true)>0 && <div className="flex justify-between items-center border-t pt-3 mt-1"><span className="font-bold text-[14px]">수익 합계</span><span className="font-black text-emerald-600 text-[16px]">+{formatComma(sumGain(result.details,true))}원</span></div>}{result.details.length>0 && <div className="flex justify-between items-center border-t pt-4 mt-2"><span className="font-black text-[14px]">전체 수익 (월)</span><span className="font-black text-emerald-600 text-[16px]">+{formatComma(sumGain(result.details,false)+sumGain(result.details,true))}원<span className="text-[12px] font-bold ml-1 text-black/70">(연 {formatComma((sumGain(result.details,false)+sumGain(result.details,true))*12)}원)</span></span></div>}</div><button onClick={()=>setShowRef(!showRef)} className="mt-6 w-full border rounded-2xl py-3.5 font-bold text-[14px] flex justify-between items-center px-4 hover:bg-gray-50"><span>참고 금리 (저축·연금 비교)</span><span className="text-black/60">{showRef?"접기 ▲":"보기 ▼"}</span></button>
+          {showRef && (savingInfo.deposit?.baseTop || savingInfo.savings?.baseTop) && <div className="mt-6"><div className="text-[14px] font-black">저축 비교 <span className="text-[12px] font-bold text-black/60">(금감원 공시 기본금리 기준)</span></div>
                   <div className="mt-2 border rounded-2xl p-3 text-[12px] space-y-2">
-                    {savingInfo.deposit?.baseTop && <div><div className="font-bold">정기예금 ({savingInfo.deposit.baseTerm}, {savingInfo.deposit.asOf})</div><table className="w-full text-[12px] mt-1"><thead><tr className="text-black/70 text-left border-b"><th className="py-1 font-medium">기관 · 상품</th><th className="py-1 font-medium text-right whitespace-nowrap">기본</th><th className="py-1 font-medium text-right whitespace-nowrap">우대 최고</th></tr></thead><tbody>{savingInfo.deposit.baseTop.map((r,i)=><tr key={i} className="border-b border-black/5"><td className="py-1.5 pr-2">{r.company}<div className="text-[11px] text-black/60">{r.product}</div></td><td className="py-1.5 text-right font-bold whitespace-nowrap">{r.baseRate}%</td><td className="py-1.5 text-right text-black/70 whitespace-nowrap">{r.topRate}%</td></tr>)}</tbody></table></div>}
-                    {savingInfo.savings?.baseTop && <div className="pt-2"><div className="font-bold">적금 ({savingInfo.savings.baseTerm}, {savingInfo.savings.asOf})</div><table className="w-full text-[12px] mt-1"><thead><tr className="text-black/70 text-left border-b"><th className="py-1 font-medium">기관 · 상품</th><th className="py-1 font-medium text-right whitespace-nowrap">기본</th><th className="py-1 font-medium text-right whitespace-nowrap">우대 최고</th></tr></thead><tbody>{savingInfo.savings.baseTop.map((r,i)=><tr key={i} className="border-b border-black/5"><td className="py-1.5 pr-2">{r.company}<div className="text-[11px] text-black/60">{r.product}</div></td><td className="py-1.5 text-right font-bold whitespace-nowrap">{r.baseRate}%</td><td className="py-1.5 text-right text-black/70 whitespace-nowrap">{r.topRate}%</td></tr>)}</tbody></table></div>}
-                    <div className="text-[11px] text-black/60 pt-1">기본 = 우대 조건 없이 받는 금리, 우대 최고 = 우대 조건을 모두 충족했을 때의 최고 금리(실제 적용은 금융사 확인).</div>
+                    {savingInfo.deposit?.baseTop && <div><div className="font-bold">정기예금 ({savingInfo.deposit.baseTerm}, {savingInfo.deposit.asOf})</div><table className="w-full text-[12px] mt-1"><thead><tr className="text-black/70 text-left border-b"><th className="py-1 font-medium">기관 · 상품</th><th className="py-1 font-medium text-right whitespace-nowrap">기본</th><th className="py-1 font-medium text-right whitespace-nowrap">우대 최고</th></tr></thead><tbody>{savingInfo.deposit.baseTop.map((r,i)=><tr key={i} className="border-b border-black/5"><td className="py-1.5 pr-2">{r.company}<div className="text-[12px] text-black/60">{r.product}</div></td><td className="py-1.5 text-right font-bold whitespace-nowrap">{r.baseRate}%</td><td className="py-1.5 text-right text-black/70 whitespace-nowrap">{r.topRate}%</td></tr>)}</tbody></table></div>}
+                    {savingInfo.savings?.baseTop && <div className="pt-2"><div className="font-bold">적금 ({savingInfo.savings.baseTerm}, {savingInfo.savings.asOf})</div><table className="w-full text-[12px] mt-1"><thead><tr className="text-black/70 text-left border-b"><th className="py-1 font-medium">기관 · 상품</th><th className="py-1 font-medium text-right whitespace-nowrap">기본</th><th className="py-1 font-medium text-right whitespace-nowrap">우대 최고</th></tr></thead><tbody>{savingInfo.savings.baseTop.map((r,i)=><tr key={i} className="border-b border-black/5"><td className="py-1.5 pr-2">{r.company}<div className="text-[12px] text-black/60">{r.product}</div></td><td className="py-1.5 text-right font-bold whitespace-nowrap">{r.baseRate}%</td><td className="py-1.5 text-right text-black/70 whitespace-nowrap">{r.topRate}%</td></tr>)}</tbody></table></div>}
+                    <div className="text-[12px] text-black/60 pt-1">기본 = 우대 조건 없이 받는 금리, 우대 최고 = 우대 조건을 모두 충족했을 때의 최고 금리(실제 적용은 금융사 확인).</div>
                   </div></div>}
-                {showRef && pensionInfo && <div className="mt-6"><div className="text-[13px] font-black">연금 비교 <span className="text-[11px] font-bold text-black/60">(참고용, 5년 장기수익률 기준)</span></div>
+                {showRef && pensionInfo && <div className="mt-6"><div className="text-[14px] font-black">연금 비교 <span className="text-[12px] font-bold text-black/60">(참고용, 5년 장기수익률 기준)</span></div>
                   <div className="mt-2 border rounded-2xl p-3 text-[12px] space-y-2">
                     <div className="font-bold">연금저축 기관별 ({pensionInfo.savings.asOf})</div>
                     {pensionInfo.savings.top.map((r,i)=><div key={i} className="flex justify-between gap-2"><span>{r.company}</span><span className="whitespace-nowrap">5년 수익률 {r.avg5}% · 5년 수수료 {r.fee5}%</span></div>)}
                     <div className="font-bold pt-2">퇴직연금 개인IRP ({pensionInfo.retirement.asOf})</div>
                     {Object.entries(pensionInfo.retirement.irp).map(([kind,list])=><div key={kind}><div className="text-black/70 mt-1">{kind}</div>{list.map((r,i)=><div key={i} className="flex justify-between gap-2"><span>{r.company}</span><span className="whitespace-nowrap">5년 {r.avg5}%</span></div>)}</div>)}
-                    <div className="text-[11px] text-black/60 pt-1">과거 수익률은 미래 수익을 보장하지 않으며, 원리금보장과 비보장은 따로 비교해야 합니다.</div>
+                    <div className="text-[12px] text-black/60 pt-1">과거 수익률은 미래 수익을 보장하지 않으며, 원리금보장과 비보장은 따로 비교해야 합니다.</div>
                   </div></div>}
-                <button onClick={()=>setShowLoanRef(!showLoanRef)} className="mt-6 w-full border rounded-2xl py-3.5 font-bold text-[13px] flex justify-between items-center px-4 hover:bg-gray-50"><span>대출 금리 비교 <span className="text-[11px] text-black/60">(참고용, 절약액 미포함)</span></span><span className="text-black/60">{showLoanRef?"접기 ▲":"보기 ▼"}</span></button>
-                {showLoanRef && result.compare && result.compare.length>0 && <div className="mt-6"><div className="text-[13px] font-black">대출 금리 비교 <span className="text-[11px] font-bold text-black/60">(참고용, 절약액에는 포함 안 됨)</span></div><div className="mt-2 space-y-2">{result.compare.map((c,i)=><div key={i} className="border rounded-2xl p-3 text-[12px]"><div className="flex justify-between gap-2"><span className="font-bold">{c.kind} · 내 금리 {c.rate}%</span><span className="font-bold whitespace-nowrap">금감원 최저 {c.B}%</span></div><div className="text-black/70 mt-1">{c.text}</div>{c.special && <div className="text-black/60 mt-0.5">{c.special}</div>}</div>)}</div></div>}
-                {result.details.length===0 && <div className="text-center py-10 bg-gray-50 rounded-2xl mt-4"><div className="text-[13px] font-bold">절약할 항목이 없어요!</div><div className="text-[11px] text-black/60 mt-1">이미 알뜰하게 관리 중이시네요</div></div>}<div className="mt-4 text-[11px] text-black/60 leading-relaxed">※ 추정치입니다. 알뜰폰 요금은 데이터 15GB 이하 기준 19,900원(초과 29,700원), 대환 기준금리는 {result.benchText ?? "3.2%(고정값)"}로 가정하고, 대출 원금 전체를 금리 차이만큼 낮춘다고 계산했습니다. {result.asOf ? "금감원 공시 기준 "+result.asOf+", " : ""}실제 조건과 결과는 다를 수 있습니다.</div><div className="mt-2 text-[11px] text-black/60 leading-relaxed">대환 기준금리는 금융감독원 '금융상품 한눈에'의 주택담보·신용·전세자금대출 상품별 평균금리 중 최저값이며, 우대 조건이 적용된 상품을 포함합니다. 실제 적용 금리는 개인의 신용도, 담보, 조건에 따라 달라질 수 있습니다. 신용대출 금리는 CB사(NICE·KCB) 신용점수 구간별로 공시된 직전월 신규 취급 대출의 가중평균금리입니다.</div>
-                {!auth && <div className="mt-6 rounded-2xl bg-[#FFD23F] p-5 text-center"><div className="font-black text-[15px]">로그인하면 이 결과를 저장하고 포인트도 받고 절감 방법도 확인하세요</div><button onClick={()=>setShowAuth("signup")} className="mt-3 bg-[#3D2C00] text-white rounded-full px-6 py-3 font-bold text-[14px]">회원가입하고 포인트 받기</button></div>}
+                <button onClick={()=>setShowLoanRef(!showLoanRef)} className="mt-6 w-full border rounded-2xl py-3.5 font-bold text-[14px] flex justify-between items-center px-4 hover:bg-gray-50"><span>대출 금리 비교 <span className="text-[12px] text-black/60">(참고용, 절약액 미포함)</span></span><span className="text-black/60">{showLoanRef?"접기 ▲":"보기 ▼"}</span></button>
+                {showLoanRef && result.compare && result.compare.length>0 && <div className="mt-6"><div className="text-[14px] font-black">대출 금리 비교 <span className="text-[12px] font-bold text-black/60">(참고용, 절약액에는 포함 안 됨)</span></div><div className="mt-2 space-y-2">{result.compare.map((c,i)=><div key={i} className="border rounded-2xl p-3 text-[12px]"><div className="flex justify-between gap-2"><span className="font-bold">{c.kind} · 내 금리 {c.rate}%</span><span className="font-bold whitespace-nowrap">금감원 최저 {c.B}%</span></div><div className="text-black/70 mt-1">{c.text}</div>{c.special && <div className="text-black/60 mt-0.5">{c.special}</div>}</div>)}</div></div>}
+                {result.details.length===0 && <div className="text-center py-10 bg-gray-50 rounded-2xl mt-4"><div className="text-[14px] font-bold">절약할 항목이 없어요!</div><div className="text-[12px] text-black/60 mt-1">이미 알뜰하게 관리 중이시네요</div></div>}<div className="mt-4 text-[12px] text-black/60 leading-relaxed">※ 추정치입니다. 알뜰폰 요금은 데이터 15GB 이하 기준 19,900원(초과 29,700원), 대환 기준금리는 {result.benchText ?? "3.2%(고정값)"}로 가정하고, 대출 원금 전체를 금리 차이만큼 낮춘다고 계산했습니다. {result.asOf ? "금감원 공시 기준 "+result.asOf+", " : ""}실제 조건과 결과는 다를 수 있습니다.</div><div className="mt-2 text-[12px] text-black/60 leading-relaxed">대환 기준금리는 금융감독원 '금융상품 한눈에'의 주택담보·신용·전세자금대출 상품별 평균금리 중 최저값이며, 우대 조건이 적용된 상품을 포함합니다. 실제 적용 금리는 개인의 신용도, 담보, 조건에 따라 달라질 수 있습니다. 신용대출 금리는 CB사(NICE·KCB) 신용점수 구간별로 공시된 직전월 신규 취급 대출의 가중평균금리입니다.</div>
+                {!auth && <div className="mt-6 rounded-2xl bg-[#FFD23F] p-5 text-center"><div className="font-black text-[16px]">로그인하면 이 결과를 저장하고 포인트도 받고 절감 방법도 확인하세요</div><button onClick={()=>setShowAuth("signup")} className="mt-3 bg-[#3D2C00] text-white rounded-full px-6 py-3 font-bold text-[14px]">회원가입하고 포인트 받기</button></div>}
           </>}
                 {PARTNER_UI && auth && <div className="mt-4 rounded-2xl border p-4 space-y-2">
                   <div className="text-[14px] font-black">대출 상담 신청</div>
@@ -1096,7 +1096,7 @@ export default function Page(){
                   <button disabled={!leadConsent||leadBusy} onClick={submitLead} className="w-full bg-[#3D2C00] text-white rounded-full py-3 font-bold text-[14px] disabled:opacity-30">상담 신청하기</button>
                   {leadMsg && <div className="text-[12px] text-black/70">{leadMsg}</div>}
                 </div>}
-                <div className="mt-6 bg-gray-50 rounded-2xl p-4"><div className="text-[14px] font-bold text-black/70">입력한 정보</div><div className="text-[15px] mt-2 space-y-3"><div><div className="font-bold">통신사</div><div>{form.carrier} / {formatComma(parseNumber(form.phoneFee))}원 / {form.dataUsage}GB</div></div><div><div className="font-bold">구독 (OTT)</div><div>{Object.keys(form.ott).filter(k=>form.ott[k]).map(k=>OTT_NAMES[k]).join(", ") || "없음"}</div></div><div><div className="font-bold">대출 {form.loans.length}건</div>{form.loans.length>0 ? <ol className="list-decimal pl-5 mt-1 space-y-0.5">{form.loans.map((l,i)=><li key={i}>{l.institution||"대출"} {formatComma(parseNumber(l.amount))}원 {l.rate}%</li>)}</ol> : <div>없음</div>}</div><div><div className="font-bold">예금·적금 {(form.deposits||[]).length}건</div>{(form.deposits||[]).length>0 ? <ol className="list-decimal pl-5 mt-1 space-y-0.5">{form.deposits.map((d,i)=><li key={i}>{d.kind==="savings"?"적금":"예금"} · {d.institution||"기관"} {formatComma(parseNumber(d.amount))}원 {d.rate}%</li>)}</ol> : <div>없음</div>}</div><div><div className="font-bold">연금 {(form.pensions||[]).length}건</div>{(form.pensions||[]).length>0 ? <ol className="list-decimal pl-5 mt-1 space-y-0.5">{form.pensions.map((pn,i)=><li key={i}>{pn.kind==="savings"?"연금저축":pn.kind==="irp_safe"?"IRP 안전형":"IRP 위험형"} · {pn.company||pn.institution||"기관"} {formatComma(parseNumber(pn.amount))}원 {pn.rate}%</li>)}</ol> : <div>없음</div>}</div></div></div></div>}</div>}
+                <div className="mt-6 bg-gray-50 rounded-2xl p-4"><div className="text-[14px] font-bold text-black/70">입력한 정보</div><div className="text-[16px] mt-2 space-y-3"><div><div className="font-bold">통신사</div><div>{form.carrier} / {formatComma(parseNumber(form.phoneFee))}원 / {form.dataUsage}GB</div></div><div><div className="font-bold">구독 (OTT)</div><div>{Object.keys(form.ott).filter(k=>form.ott[k]).map(k=>OTT_NAMES[k]).join(", ") || "없음"}</div></div><div><div className="font-bold">대출 {form.loans.length}건</div>{form.loans.length>0 ? <ol className="list-decimal pl-5 mt-1 space-y-0.5">{form.loans.map((l,i)=><li key={i}>{l.institution||"대출"} {formatComma(parseNumber(l.amount))}원 {l.rate}%</li>)}</ol> : <div>없음</div>}</div><div><div className="font-bold">예금·적금 {(form.deposits||[]).length}건</div>{(form.deposits||[]).length>0 ? <ol className="list-decimal pl-5 mt-1 space-y-0.5">{form.deposits.map((d,i)=><li key={i}>{d.kind==="savings"?"적금":"예금"} · {d.institution||"기관"} {formatComma(parseNumber(d.amount))}원 {d.rate}%</li>)}</ol> : <div>없음</div>}</div><div><div className="font-bold">연금 {(form.pensions||[]).length}건</div>{(form.pensions||[]).length>0 ? <ol className="list-decimal pl-5 mt-1 space-y-0.5">{form.pensions.map((pn,i)=><li key={i}>{pn.kind==="savings"?"연금저축":pn.kind==="irp_safe"?"IRP 안전형":"IRP 위험형"} · {pn.company||pn.institution||"기관"} {formatComma(parseNumber(pn.amount))}원 {pn.rate}%</li>)}</ol> : <div>없음</div>}</div></div></div></div>}</div>}
 
         {tab==="records" && <div className="mt-6">
           {!auth ? <div className="text-center py-20"><div className="font-bold">로그인이 필요해요</div><button onClick={()=>setShowAuth("login")} className="mt-4 bg-[#3D2C00] text-white rounded-full px-6 py-2">로그인</button></div> :
@@ -1107,9 +1107,9 @@ export default function Page(){
                 : myRecords==="error" ? <p className="text-[12px] text-red-500 mt-2">기록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요</p>
                 : myRecords.length===0 ? <p className="text-[12px] text-black/70 mt-2">아직 저장된 진단 기록이 없어요</p>
                 : <div className="mt-3 space-y-2">{myRecords.map(r=><div key={r.id} className="border rounded-2xl p-4">
-                    <div className="flex justify-between"><span className="font-bold text-[14px]">{formatComma(r.total||0)}원 절약</span><span className="text-[11px] text-black/60">{fmtKst(r.created_at)}</span></div>
+                    <div className="flex justify-between"><span className="font-bold text-[14px]">{formatComma(r.total||0)}원 절약</span><span className="text-[12px] text-black/60">{fmtKst(r.created_at)}</span></div>
                     {profitBox(r.total||0, sumGain(r.details,true), false)}
-                    {canSeeFull && sortDetails(r.details || []).length>0 && <div className="mt-2 space-y-1.5">{sortDetails(r.details || []).map((d,i)=><div key={i} className="flex justify-between items-center gap-2 text-[12px]"><span className="text-black/70 min-w-0"><span className="inline-block mr-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-black/5 text-black/60">{catOf(d)}</span>{d.title}</span><span className={"font-bold whitespace-nowrap "+(d.gain?"text-emerald-600":"text-violet-600")}>{d.gain?"+":"−"}{formatComma(d.save)}원</span></div>)}</div>}
+                    {canSeeFull && sortDetails(r.details || []).length>0 && <div className="mt-2 space-y-1.5">{sortDetails(r.details || []).map((d,i)=><div key={i} className="flex justify-between items-center gap-2 text-[12px]"><span className="text-black/70 min-w-0"><span className="inline-block mr-1.5 text-[12px] font-bold px-1.5 py-0.5 rounded-full bg-black/5 text-black/60">{catOf(d)}</span>{d.title}</span><span className={"font-bold whitespace-nowrap "+(d.gain?"text-emerald-600":"text-violet-600")}>{d.gain?"+":"−"}{formatComma(d.save)}원</span></div>)}</div>}
                   </div>)}</div>}
             </div>
 
@@ -1120,34 +1120,34 @@ export default function Page(){
           <h2 className="text-[26px] font-black leading-tight">친구 추천하면<br/><span className="text-amber-500">둘 다 1,900포인트!</span></h2>
           {!auth ? <div className="text-center py-16"><div className="font-bold">로그인이 필요해요</div><button onClick={()=>setShowAuth("login")} className="mt-4 bg-[#3D2C00] text-white rounded-full px-6 py-2">로그인</button></div> : <>
           <div className="mt-6 bg-[#3D2C00] text-white rounded-[24px] p-6">
-            <div className="text-[11px] text-white/50">내 추천 코드</div>
+            <div className="text-[12px] text-white/50">내 추천 코드</div>
             <div className="flex items-center justify-between mt-2">
               <div className="text-[24px] font-black tracking-widest break-all">{referralCode||"발급 중"}</div>
               <button onClick={copyLink} className="bg-white text-black rounded-full px-4 py-2 text-[12px] font-bold">{copied?"복사됨!":"복사"}</button>
             </div>
-            <div className="mt-4 bg-white/10 rounded-xl p-3 text-[11px] break-all">{shareLink}</div>
+            <div className="mt-4 bg-white/10 rounded-xl p-3 text-[12px] break-all">{shareLink}</div>
             <div className="mt-4 grid grid-cols-2 gap-2">
-              <button onClick={shareKakao} className="bg-[#FEE500] text-black rounded-full py-3 font-bold text-[13px]">카톡 공유</button>
-              <button onClick={copyLink} className="bg-white text-black rounded-full py-3 font-bold text-[13px]">링크 복사</button>
+              <button onClick={shareKakao} className="bg-[#FEE500] text-black rounded-full py-3 font-bold text-[14px]">카톡 공유</button>
+              <button onClick={copyLink} className="bg-white text-black rounded-full py-3 font-bold text-[14px]">링크 복사</button>
             </div>
           </div>
           <div className="mt-6 grid grid-cols-2 gap-2">
-            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center"><div className="text-[20px] font-black">{formatComma(points.balance)}P</div><div className="text-[11px] text-black/70">사용 가능 포인트</div></div>
-            <div className="bg-gray-50 border rounded-2xl p-4 text-center"><div className="text-[20px] font-black">{formatComma(points.pending)}P</div><div className="text-[11px] text-black/70">적립 대기</div></div>
+            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center"><div className="text-[20px] font-black">{formatComma(points.balance)}P</div><div className="text-[12px] text-black/70">사용 가능 포인트</div></div>
+            <div className="bg-gray-50 border rounded-2xl p-4 text-center"><div className="text-[20px] font-black">{formatComma(points.pending)}P</div><div className="text-[12px] text-black/70">적립 대기</div></div>
           </div>
-          <div className="mt-3 text-[11px] text-black/60 leading-relaxed">※ 가입하면 500포인트를 드리고, 포인트는 이메일 인증과 첫 진단을 마친 뒤 적립됩니다. 3,900포인트로 상세 리포트를 30일 동안 열람할 수 있습니다. 적립 포인트는 적립일부터 12개월 동안 유효합니다.</div>
+          <div className="mt-3 text-[12px] text-black/60 leading-relaxed">※ 가입하면 500포인트를 드리고, 포인트는 이메일 인증과 첫 진단을 마친 뒤 적립됩니다. 3,900포인트로 상세 리포트를 30일 동안 열람할 수 있습니다. 적립 포인트는 적립일부터 12개월 동안 유효합니다.</div>
           <div className="mt-8"><h3 className="font-black">추천 현황</h3>
             <div className="mt-3 space-y-2">
-              {points.referrals.length===0 ? <div className="text-center py-8 bg-gray-50 rounded-2xl"><div className="text-[13px] font-bold">아직 추천한 친구가 없어요</div><div className="text-[11px] text-black/60 mt-1">친구에게 링크를 공유해 보세요</div></div> :
-              points.referrals.map(r=><div key={r.id} className="border rounded-2xl p-4 flex justify-between items-center"><div><div className="font-bold text-[14px]">{r.referred_name||"친구"}</div><div className="text-[11px] text-black/60">{String(r.created_at).slice(0,10)} 가입</div></div><span className={"text-[11px] font-bold px-2 py-1 rounded-full "+(r.done?"bg-emerald-50 text-emerald-600":"bg-gray-100 text-black/70")}>{r.done?"적립 완료":"인증·진단 대기"}</span></div>)}
+              {points.referrals.length===0 ? <div className="text-center py-8 bg-gray-50 rounded-2xl"><div className="text-[14px] font-bold">아직 추천한 친구가 없어요</div><div className="text-[12px] text-black/60 mt-1">친구에게 링크를 공유해 보세요</div></div> :
+              points.referrals.map(r=><div key={r.id} className="border rounded-2xl p-4 flex justify-between items-center"><div><div className="font-bold text-[14px]">{r.referred_name||"친구"}</div><div className="text-[12px] text-black/60">{String(r.created_at).slice(0,10)} 가입</div></div><span className={"text-[12px] font-bold px-2 py-1 rounded-full "+(r.done?"bg-emerald-50 text-emerald-600":"bg-gray-100 text-black/70")}>{r.done?"적립 완료":"인증·진단 대기"}</span></div>)}
             </div>
           </div>
           <div className="mt-8"><h3 className="font-black">포인트 내역</h3>
             <div className="mt-3 space-y-2">
               {points.items.length===0 ? <div className="text-[12px] text-black/60 py-4 text-center">아직 포인트 내역이 없어요</div> :
               points.items.map(it=><div key={it.id} className="border rounded-2xl p-4 flex justify-between items-center">
-                <div><div className="font-bold text-[13px]">{it.reason==="referral_referrer"?"친구 추천 적립":it.reason==="report_unlock"?"상세 리포트 열람":"추천 가입 혜택"}</div><div className="text-[11px] text-black/60">{String(it.created_at).slice(0,10)}{it.expires_at ? " · "+String(it.expires_at).slice(0,10)+"까지" : ""}</div></div>
-                <div className="text-right"><div className="font-black text-[14px]">+{formatComma(it.amount)}P</div><div className="text-[11px] text-black/60">{it.status==="confirmed"?"적립 완료":"대기"}</div></div>
+                <div><div className="font-bold text-[14px]">{it.reason==="referral_referrer"?"친구 추천 적립":it.reason==="report_unlock"?"상세 리포트 열람":"추천 가입 혜택"}</div><div className="text-[12px] text-black/60">{String(it.created_at).slice(0,10)}{it.expires_at ? " · "+String(it.expires_at).slice(0,10)+"까지" : ""}</div></div>
+                <div className="text-right"><div className="font-black text-[14px]">+{formatComma(it.amount)}P</div><div className="text-[12px] text-black/60">{it.status==="confirmed"?"적립 완료":"대기"}</div></div>
               </div>)}
             </div>
           </div>
@@ -1162,21 +1162,21 @@ export default function Page(){
               <div className="w-16 h-16 bg-[#3D2C00] rounded-[20px] flex items-center justify-center text-white font-black text-[22px]">{auth.name[0]}</div>
               <div className="flex-1">
                 <div className="font-black text-[18px]">{auth.name}님 {isAdmin && <span className="text-red-500 text-[12px]">[관리자]</span>}</div>
-                <div className="text-[13px] text-black/70 mt-1">{auth.email}</div>
+                <div className="text-[14px] text-black/70 mt-1">{auth.email}</div>
                 <div className="text-[12px] text-black/60">{auth.phone}</div>
-                {isAdmin && <button onClick={()=>{setTab("admin"); loadAdmin();}} className="mt-4 w-full border-2 border-red-200 rounded-2xl py-3.5 font-bold text-[13px] text-red-500 flex justify-between items-center px-4 hover:bg-red-50"><span>관리자 메뉴</span><span>▸</span></button>}
+                {isAdmin && <button onClick={()=>{setTab("admin"); loadAdmin();}} className="mt-4 w-full border-2 border-red-200 rounded-2xl py-3.5 font-bold text-[14px] text-red-500 flex justify-between items-center px-4 hover:bg-red-50"><span>관리자 메뉴</span><span>▸</span></button>}
               </div>
               <button onClick={()=>{setEditMode(!editMode); setEditForm({name:auth.name,phone:auth.phone,email:auth.email,password:"",newPassword:""}); if(!editMode) focusEdit();}} className="bg-black/5 px-4 py-2 rounded-full text-[12px] font-bold">{editMode?"닫기":"수정"}</button>
             </div>
 
 
-            <div className="mt-8"><h3 className="font-black text-[15px]">계정</h3>
+            <div className="mt-8"><h3 className="font-black text-[16px]">계정</h3>
               <div className="mt-3 border rounded-2xl divide-y">
-                <button onClick={()=>{setEditMode(true); setEditForm({name:auth.name,phone:auth.phone,email:auth.email,password:"",newPassword:""}); focusEdit();}} className="w-full flex justify-between items-center px-4 py-3 text-[13px]"><span>내 정보 수정</span><span className="text-black/30">›</span></button>
-                <button onClick={()=>{setEditMode(true); setEditForm({name:auth.name,phone:auth.phone,email:auth.email,password:"",newPassword:""}); focusEdit();}} className="w-full flex justify-between items-center px-4 py-3 text-[13px]"><span>비밀번호 변경</span><span className="text-black/30">›</span></button>
-                <div className="w-full px-4 py-3 text-[13px]">
+                <button onClick={()=>{setEditMode(true); setEditForm({name:auth.name,phone:auth.phone,email:auth.email,password:"",newPassword:""}); focusEdit();}} className="w-full flex justify-between items-center px-4 py-3 text-[14px]"><span>내 정보 수정</span><span className="text-black/30">›</span></button>
+                <button onClick={()=>{setEditMode(true); setEditForm({name:auth.name,phone:auth.phone,email:auth.email,password:"",newPassword:""}); focusEdit();}} className="w-full flex justify-between items-center px-4 py-3 text-[14px]"><span>비밀번호 변경</span><span className="text-black/30">›</span></button>
+                <div className="w-full px-4 py-3 text-[14px]">
                   <div className="flex justify-between items-center"><span>이메일 인증</span><span className={auth.verified?"text-emerald-600 font-bold":"text-amber-600 font-bold"}>{auth.verified?"인증 완료":"인증 필요"}</span></div>
-                  {!auth.verified && <div className="mt-1 text-[11px] text-black/70">인증해야 추천 포인트가 적립됩니다. 인증번호는 10분 동안 유효합니다.</div>}
+                  {!auth.verified && <div className="mt-1 text-[12px] text-black/70">인증해야 추천 포인트가 적립됩니다. 인증번호는 10분 동안 유효합니다.</div>}
                   {!auth.verified && <div className="mt-3 flex gap-2">
                     <button onClick={async()=>{
                       try{
@@ -1186,7 +1186,7 @@ export default function Page(){
                         alert(r.ok ? "인증번호를 보냈습니다. 메일함을 확인해 주세요" : (d.error||"발송에 실패했습니다"));
                       }catch(e){ alert("네트워크 오류입니다. 다시 시도해 주세요"); }
                     }} className="bg-black/5 px-4 py-2 rounded-full text-[12px] font-bold">인증번호 받기</button>
-                    <input value={verifyCode} onChange={e=>setVerifyCode(e.target.value.replace(/\D/g,"").slice(0,6))} placeholder="6자리" inputMode="numeric" className="flex-1 min-w-0 bg-gray-50 border rounded-full px-4 py-2 text-[13px]"/>
+                    <input value={verifyCode} onChange={e=>setVerifyCode(e.target.value.replace(/\D/g,"").slice(0,6))} placeholder="6자리" inputMode="numeric" className="flex-1 min-w-0 bg-gray-50 border rounded-full px-4 py-2 text-[14px]"/>
                     <button onClick={async()=>{
                       try{
                         const r=await fetch("/api/auth/verify/confirm",{method:"POST",headers:{"Content-Type":"application/json", ...authHeaders()},body:JSON.stringify({email:auth.email, code:verifyCode})});
@@ -1197,8 +1197,8 @@ export default function Page(){
                     }} className="bg-[#3D2C00] text-white px-4 py-2 rounded-full text-[12px] font-bold">확인</button>
                   </div>}
                 </div>
-                <button onClick={async()=>{ try{ const r=await fetch("/api/auth/export",{headers:authHeaders()}); if(!r.ok){ const d=await r.json().catch(()=>({})); alert(d.error||"내려받기에 실패했습니다"); return; } const blob=await r.blob(); const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download="fixcut-my-data.json"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); }catch(e){ alert("네트워크 오류입니다. 다시 시도해 주세요"); } }} className="w-full flex justify-between items-center px-4 py-3 text-[13px]"><span>내 정보 내려받기 (JSON)</span><span className="text-black/30">›</span></button>
-                <button onClick={()=>{localStorage.removeItem("fixcut_auth"); localStorage.removeItem("fixcut_token"); localStorage.removeItem("fixcut_otp"); setAuth(null); setMyRecords([]); setTab("home");}} className="w-full flex justify-between items-center px-4 py-3 text-[13px]"><span>로그아웃</span><span className="text-black/30">›</span></button>
+                <button onClick={async()=>{ try{ const r=await fetch("/api/auth/export",{headers:authHeaders()}); if(!r.ok){ const d=await r.json().catch(()=>({})); alert(d.error||"내려받기에 실패했습니다"); return; } const blob=await r.blob(); const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download="fixcut-my-data.json"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); }catch(e){ alert("네트워크 오류입니다. 다시 시도해 주세요"); } }} className="w-full flex justify-between items-center px-4 py-3 text-[14px]"><span>내 정보 내려받기 (JSON)</span><span className="text-black/30">›</span></button>
+                <button onClick={()=>{localStorage.removeItem("fixcut_auth"); localStorage.removeItem("fixcut_token"); localStorage.removeItem("fixcut_otp"); setAuth(null); setMyRecords([]); setTab("home");}} className="w-full flex justify-between items-center px-4 py-3 text-[14px]"><span>로그아웃</span><span className="text-black/30">›</span></button>
                 <button onClick={async()=>{
                 if(!confirm("정말 탈퇴하시겠어요?\n회원 정보와 진단 기록이 모두 삭제되며 되돌릴 수 없습니다.")) return;
                 const pw = prompt("확인을 위해 현재 비밀번호를 입력해 주세요");
@@ -1211,29 +1211,29 @@ export default function Page(){
                 ["fixcut_auth","fixcut_token","fixcut_otp","fixcut_ref_code","fixcut_diag_form","fixcut_diag_result","fixcut_diag_step","fixcut_tab"].forEach(k=>localStorage.removeItem(k));
                 setAuth(null); setMyRecords([]); setResult(null); setEditMode(false); setTab("home");
                 alert("탈퇴가 완료되었습니다. 그동안 이용해 주셔서 감사합니다.");
-              }} className="w-full flex justify-between items-center px-4 py-3 text-[13px] text-red-500"><span>회원 탈퇴</span><span>›</span></button>
+              }} className="w-full flex justify-between items-center px-4 py-3 text-[14px] text-red-500"><span>회원 탈퇴</span><span>›</span></button>
               </div>
             </div>
-            <div className="mt-8"><h3 className="font-black text-[15px]">약관 및 정책</h3>
+            <div className="mt-8"><h3 className="font-black text-[16px]">약관 및 정책</h3>
               <div className="mt-3 border rounded-2xl divide-y">
                 {[["이용약관","/terms"],["개인정보 처리방침","/privacy"],["면책 안내","/disclaimer"]].map(([t,href])=>
-                  <a key={t} href={href} target="_blank" rel="noopener" className="flex justify-between items-center px-4 py-3 text-[13px]"><span>{t}</span><span className="text-[11px] text-black/60">보기 ›</span></a>)}
+                  <a key={t} href={href} target="_blank" rel="noopener" className="flex justify-between items-center px-4 py-3 text-[14px]"><span>{t}</span><span className="text-[12px] text-black/60">보기 ›</span></a>)}
               </div>
-              <h3 className="font-black text-[15px] mt-6">고객 지원</h3>
+              <h3 className="font-black text-[16px] mt-6">고객 지원</h3>
               <div className="mt-3 border rounded-2xl divide-y">
-                <button onClick={()=>document.getElementById("feedback-box")?.scrollIntoView({behavior:"smooth"})} className="w-full flex justify-between items-center px-4 py-3 text-[13px]"><span>문의·건의·버그 신고</span><span className="text-[11px] text-black/60">앱에서 작성 ›</span></button>
-                <div className="flex justify-between items-center px-4 py-3 text-[13px]"><span>앱 버전</span><span className="text-[11px] text-black/60">1.0.0</span></div>
+                <button onClick={()=>document.getElementById("feedback-box")?.scrollIntoView({behavior:"smooth"})} className="w-full flex justify-between items-center px-4 py-3 text-[14px]"><span>문의·건의·버그 신고</span><span className="text-[12px] text-black/60">앱에서 작성 ›</span></button>
+                <div className="flex justify-between items-center px-4 py-3 text-[14px]"><span>앱 버전</span><span className="text-[12px] text-black/60">1.0.0</span></div>
               </div>
             </div>
 
             {editMode && <div id="edit-profile" className="mt-6 bg-gray-50 rounded-[24px] p-6 border scroll-mt-4">
               <h3 className="font-black text-[16px]">내 정보 수정</h3>
               <div className="mt-4 space-y-3">
-                <div><div className="text-[11px] font-bold text-black/70 mb-1">이름</div><input value={editForm.name} onChange={e=>setEditForm({...editForm,name:e.target.value})} className="w-full bg-white border rounded-xl px-4 py-3 text-[14px]"/></div>
-                <div><div className="text-[11px] font-bold text-black/70 mb-1">핸드폰 (숫자만 입력, 자동 하이픈)</div><input value={editForm.phone} onChange={e=>setEditForm({...editForm,phone:formatPhone(e.target.value)})} inputMode="numeric" placeholder="010-1234-5678" className="w-full bg-white border rounded-xl px-4 py-3 text-[14px]"/></div>
-                <div><div className="text-[11px] font-bold text-black/70 mb-1">이메일</div><input value={editForm.email} onChange={e=>setEditForm({...editForm,email:e.target.value})} className="w-full bg-white border rounded-xl px-4 py-3 text-[14px]"/></div>
-                <div className="pt-3 border-t mt-3"><div className="text-[11px] font-bold text-black/70 mb-1">현재 비밀번호</div><input value={editForm.password} onChange={e=>setEditForm({...editForm,password:e.target.value})} type="password" placeholder="현재 비밀번호" className="w-full bg-white border rounded-xl px-4 py-3 text-[14px]"/></div>
-                <div><div className="text-[11px] font-bold text-black/70 mb-1">새 비밀번호</div><input value={editForm.newPassword} onChange={e=>setEditForm({...editForm,newPassword:e.target.value})} type="password" placeholder="새 비밀번호" className="w-full bg-white border rounded-xl px-4 py-3 text-[14px]"/></div>
+                <div><div className="text-[12px] font-bold text-black/70 mb-1">이름</div><input value={editForm.name} onChange={e=>setEditForm({...editForm,name:e.target.value})} className="w-full bg-white border rounded-xl px-4 py-3 text-[14px]"/></div>
+                <div><div className="text-[12px] font-bold text-black/70 mb-1">핸드폰 (숫자만 입력, 자동 하이픈)</div><input value={editForm.phone} onChange={e=>setEditForm({...editForm,phone:formatPhone(e.target.value)})} inputMode="numeric" placeholder="010-1234-5678" className="w-full bg-white border rounded-xl px-4 py-3 text-[14px]"/></div>
+                <div><div className="text-[12px] font-bold text-black/70 mb-1">이메일</div><input value={editForm.email} onChange={e=>setEditForm({...editForm,email:e.target.value})} className="w-full bg-white border rounded-xl px-4 py-3 text-[14px]"/></div>
+                <div className="pt-3 border-t mt-3"><div className="text-[12px] font-bold text-black/70 mb-1">현재 비밀번호</div><input value={editForm.password} onChange={e=>setEditForm({...editForm,password:e.target.value})} type="password" placeholder="현재 비밀번호" className="w-full bg-white border rounded-xl px-4 py-3 text-[14px]"/></div>
+                <div><div className="text-[12px] font-bold text-black/70 mb-1">새 비밀번호</div><input value={editForm.newPassword} onChange={e=>setEditForm({...editForm,newPassword:e.target.value})} type="password" placeholder="새 비밀번호" className="w-full bg-white border rounded-xl px-4 py-3 text-[14px]"/></div>
                 <button onClick={handleUpdate} className="mt-4 w-full bg-[#3D2C00] text-white rounded-full py-4 font-bold">저장하기</button>
               </div>
             </div>}
@@ -1248,29 +1248,29 @@ export default function Page(){
           <div className="mt-4 border rounded-2xl p-4 space-y-2">
             <div className="font-black text-[14px]">관리자 2단계 인증</div>
             {otpNeeded && otpInfo.enabled && <div className="text-[12px] font-bold text-red-600">인증 앱의 6자리 코드를 입력해야 관리자 데이터를 볼 수 있습니다.</div>}
-            {!otpInfo.enabled && !otpSetup && <div className="text-[11px] text-black/70">인증 앱(Google Authenticator 등)을 연결하면 관리자 로그인 후에도 코드를 한 번 더 확인합니다.</div>}
-            {!otpInfo.enabled && !otpSetup && <button onClick={otpSetupStart} className="w-full bg-[#3D2C00] text-white rounded-full py-3 font-bold text-[13px]">2단계 인증 설정 시작</button>}
+            {!otpInfo.enabled && !otpSetup && <div className="text-[12px] text-black/70">인증 앱(Google Authenticator 등)을 연결하면 관리자 로그인 후에도 코드를 한 번 더 확인합니다.</div>}
+            {!otpInfo.enabled && !otpSetup && <button onClick={otpSetupStart} className="w-full bg-[#3D2C00] text-white rounded-full py-3 font-bold text-[14px]">2단계 인증 설정 시작</button>}
             {otpSetup && <div className="space-y-2">
               <div className="text-[12px]">인증 앱에 아래 키를 직접 입력하거나 링크로 여세요.</div>
-              <div className="font-mono text-[13px] break-all bg-black/5 rounded-xl p-3">{otpSetup.secret}</div>
+              <div className="font-mono text-[14px] break-all bg-black/5 rounded-xl p-3">{otpSetup.secret}</div>
               <a href={otpSetup.uri} className="block text-center text-[12px] font-bold underline">모바일 인증 앱에서 열기</a>
               <input value={otpCode} onChange={e=>setOtpCode(e.target.value.replace(/\D/g,"").slice(0,6))} inputMode="numeric" placeholder="앱에 표시된 6자리 코드" className="w-full bg-white border rounded-xl px-4 py-3 text-[14px]"/>
-              <button onClick={otpEnable} disabled={otpCode.length!==6} className="w-full bg-[#3D2C00] text-white rounded-full py-3 font-bold text-[13px] disabled:opacity-40">코드 확인하고 켜기</button>
+              <button onClick={otpEnable} disabled={otpCode.length!==6} className="w-full bg-[#3D2C00] text-white rounded-full py-3 font-bold text-[14px] disabled:opacity-40">코드 확인하고 켜기</button>
             </div>}
-            {otpInfo.enabled && !otpNeeded && <div className="text-[11px] text-black/70">켜짐 · 로그인 후 12시간 동안 코드 확인이 유지됩니다.</div>}
+            {otpInfo.enabled && !otpNeeded && <div className="text-[12px] text-black/70">켜짐 · 로그인 후 12시간 동안 코드 확인이 유지됩니다.</div>}
             {otpNeeded && otpInfo.enabled && <div className="space-y-2">
               <input value={otpCode} onChange={e=>setOtpCode(e.target.value.replace(/\D/g,"").slice(0,6))} inputMode="numeric" placeholder="6자리 코드" className="w-full bg-white border rounded-xl px-4 py-3 text-[14px]"/>
-              <button onClick={otpVerify} disabled={otpCode.length!==6} className="w-full bg-[#3D2C00] text-white rounded-full py-3 font-bold text-[13px] disabled:opacity-40">확인</button>
+              <button onClick={otpVerify} disabled={otpCode.length!==6} className="w-full bg-[#3D2C00] text-white rounded-full py-3 font-bold text-[14px] disabled:opacity-40">확인</button>
             </div>}
             {otpInfo.enabled && !otpNeeded && <div className="flex gap-2">
-              <input value={otpCode} onChange={e=>setOtpCode(e.target.value.replace(/\D/g,"").slice(0,6))} inputMode="numeric" placeholder="끄기 위한 코드" className="flex-1 bg-white border rounded-xl px-4 py-2 text-[13px]"/>
+              <input value={otpCode} onChange={e=>setOtpCode(e.target.value.replace(/\D/g,"").slice(0,6))} inputMode="numeric" placeholder="끄기 위한 코드" className="flex-1 bg-white border rounded-xl px-4 py-2 text-[14px]"/>
               <button onClick={otpDisable} disabled={otpCode.length!==6} className="bg-black/5 rounded-full px-4 text-[12px] font-bold disabled:opacity-40">끄기</button>
             </div>}
             {otpMsg && <div className="text-[12px] font-bold">{otpMsg}</div>}
           </div>
           <div className="mt-6 border rounded-2xl p-4 space-y-2">
             <div className="font-black text-[14px]">파트너 관리 (대출 리드)</div>
-            <div className="text-[11px] text-black/70">파트너가 직접 신청하면 여기에 나타납니다. 승인해야 파트너 로그인과 리드 열람이 가능합니다.</div>
+            <div className="text-[12px] text-black/70">파트너가 직접 신청하면 여기에 나타납니다. 승인해야 파트너 로그인과 리드 열람이 가능합니다.</div>
             {partners.length===0 && <div className="text-[12px] text-black/60">신청한 파트너가 없습니다</div>}
             {partners.map(pt=>(
               <div key={pt.id} className="border rounded-xl p-3 text-[12px] space-y-2">
@@ -1300,12 +1300,12 @@ export default function Page(){
             <input value={rp.name} onChange={e=>setRp({...rp, name:e.target.value})} placeholder="회원 이름" className="w-full bg-white border rounded-xl px-4 py-3.5 text-[14px] font-bold"/>
             <input value={rp.phone} onChange={e=>setRp({...rp, phone:e.target.value})} inputMode="tel" placeholder="가입 휴대폰 번호" className="w-full bg-white border rounded-xl px-4 py-3.5 text-[14px] font-bold"/>
             <button onClick={resetMemberPw} className="w-full bg-[#3D2C00] text-white rounded-full py-3.5 font-bold">임시 비밀번호 메일 발송</button>
-            {rp.result && <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[13px]">
+            {rp.result && <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[14px]">
               <div>{rp.result.email} 주소로 임시 비밀번호를 보냈습니다.</div>
-              <div className="text-[11px] text-black/70 mt-1">회원에게 메일함을 확인하라고 안내하세요. 임시 비밀번호는 화면에 표시되지 않습니다.</div>
-              <button onClick={()=>setRp({...rp, result:null})} className="mt-2 text-[11px] underline text-black/60">확인 후 지우기</button>
+              <div className="text-[12px] text-black/70 mt-1">회원에게 메일함을 확인하라고 안내하세요. 임시 비밀번호는 화면에 표시되지 않습니다.</div>
+              <button onClick={()=>setRp({...rp, result:null})} className="mt-2 text-[12px] underline text-black/60">확인 후 지우기</button>
             </div>}
-          </div><div className="mt-4 grid grid-cols-3 gap-2"><div className="bg-[#3D2C00] text-white rounded-2xl p-4"><div className="text-[11px] text-white/60">총 회원</div><div className="text-[22px] font-black">{adminData.users.length}명</div></div><div className="bg-violet-600 text-white rounded-2xl p-4"><div className="text-[11px] text-white/60">절약 진단</div><div className="text-[22px] font-black">{adminData.savings.length}건</div></div><div className="bg-amber-400 text-black rounded-2xl p-4"><div className="text-[11px]">추천</div><div className="text-[22px] font-black">{adminData.referrals?.length||0}건</div></div></div><div className="mt-6"><div className="flex justify-between"><h3 className="font-black">회원 목록</h3><button onClick={loadAdmin} className="text-[11px] bg-black/5 px-3 py-1 rounded-full">새로고침</button></div><div className="mt-3 space-y-2">{adminData.users.map(u=><div key={u.id} className="border rounded-2xl p-4"><div className="flex justify-between items-center"><span className="font-bold">{u.name} {u.suspended && <span className="text-[11px] text-red-500">[정지]</span>}</span><span className="text-[11px] text-black/60">{u.created_at?.slice(0,10)}</span></div><div className="text-[12px] text-black/70 mt-1">{u.phone} | {u.email}</div><div className="mt-2 flex justify-end"><button onClick={async()=>{ if(!confirm((u.suspended?"정지를 해제":"정지")+"할까요?\n"+u.email)) return; try{ const r=await fetch("/api/admin/users/suspend",{method:"POST",headers:{"Content-Type":"application/json", ...authHeaders()},body:JSON.stringify({id:u.id, suspend:!u.suspended})}); const d=await r.json().catch(()=>({})); if(r.ok) loadAdmin(); else alert(d.error||"처리에 실패했습니다"); }catch(e){ alert("네트워크 오류입니다. 다시 시도해 주세요"); } }} className={"text-[11px] px-3 py-1 rounded-full font-bold "+(u.suspended?"bg-black/5":"bg-red-50 text-red-600")}>{u.suspended?"정지 해제":"정지"}</button></div></div>)}</div></div></div>}
+          </div><div className="mt-4 grid grid-cols-3 gap-2"><div className="bg-[#3D2C00] text-white rounded-2xl p-4"><div className="text-[12px] text-white/60">총 회원</div><div className="text-[22px] font-black">{adminData.users.length}명</div></div><div className="bg-violet-600 text-white rounded-2xl p-4"><div className="text-[12px] text-white/60">절약 진단</div><div className="text-[22px] font-black">{adminData.savings.length}건</div></div><div className="bg-amber-400 text-black rounded-2xl p-4"><div className="text-[12px]">추천</div><div className="text-[22px] font-black">{adminData.referrals?.length||0}건</div></div></div><div className="mt-6"><div className="flex justify-between"><h3 className="font-black">회원 목록</h3><button onClick={loadAdmin} className="text-[12px] bg-black/5 px-3 py-1 rounded-full">새로고침</button></div><div className="mt-3 space-y-2">{adminData.users.map(u=><div key={u.id} className="border rounded-2xl p-4"><div className="flex justify-between items-center"><span className="font-bold">{u.name} {u.suspended && <span className="text-[12px] text-red-500">[정지]</span>}</span><span className="text-[12px] text-black/60">{u.created_at?.slice(0,10)}</span></div><div className="text-[12px] text-black/70 mt-1">{u.phone} | {u.email}</div><div className="mt-2 flex justify-end"><button onClick={async()=>{ if(!confirm((u.suspended?"정지를 해제":"정지")+"할까요?\n"+u.email)) return; try{ const r=await fetch("/api/admin/users/suspend",{method:"POST",headers:{"Content-Type":"application/json", ...authHeaders()},body:JSON.stringify({id:u.id, suspend:!u.suspended})}); const d=await r.json().catch(()=>({})); if(r.ok) loadAdmin(); else alert(d.error||"처리에 실패했습니다"); }catch(e){ alert("네트워크 오류입니다. 다시 시도해 주세요"); } }} className={"text-[12px] px-3 py-1 rounded-full font-bold "+(u.suspended?"bg-black/5":"bg-red-50 text-red-600")}>{u.suspended?"정지 해제":"정지"}</button></div></div>)}</div></div></div>}
         </div>}
       </div>
 
@@ -1319,10 +1319,10 @@ export default function Page(){
       </div></div>}
       {showAuth && <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[100] flex items-end justify-center p-4"><div className="bg-white rounded-[28px] w-full max-w-[400px] p-7 max-h-[90vh] overflow-auto"><div className="flex justify-between"><h3 className="text-[20px] font-black">{showAuth==="signup"?"회원가입":"로그인"}</h3><button onClick={()=>setShowAuth(null)} className="w-8 h-8 bg-black/5 rounded-full">X</button></div>
         <div className="mt-6 space-y-3">
-          {showAuth==="signup" && <><input value={authForm.name} onChange={e=>setAuthForm({...authForm,name:e.target.value})} placeholder="이름" className="w-full bg-gray-50 border rounded-2xl px-5 py-4"/><div><div className="text-[11px] font-bold text-black/70 mb-1">핸드폰 번호 (숫자만 입력)</div><input value={authForm.phone} onChange={e=>setAuthForm({...authForm,phone:formatPhone(e.target.value)})} inputMode="numeric" placeholder="010-1234-5678" className="w-full bg-gray-50 border rounded-2xl px-5 py-4"/></div></>}
+          {showAuth==="signup" && <><input value={authForm.name} onChange={e=>setAuthForm({...authForm,name:e.target.value})} placeholder="이름" className="w-full bg-gray-50 border rounded-2xl px-5 py-4"/><div><div className="text-[12px] font-bold text-black/70 mb-1">핸드폰 번호 (숫자만 입력)</div><input value={authForm.phone} onChange={e=>setAuthForm({...authForm,phone:formatPhone(e.target.value)})} inputMode="numeric" placeholder="010-1234-5678" className="w-full bg-gray-50 border rounded-2xl px-5 py-4"/></div></>}
           <input value={authForm.email} onChange={e=>setAuthForm({...authForm,email:e.target.value})} placeholder="이메일" className="w-full bg-gray-50 border rounded-2xl px-5 py-4"/>
           <input value={authForm.password} onChange={e=>setAuthForm({...authForm,password:e.target.value})} placeholder="비밀번호" type="password" className="w-full bg-gray-50 border rounded-2xl px-5 py-4"/>
-          {showAuth==="signup" && <div><div className="text-[11px] font-bold text-black/70 mb-1">친구 추천 코드 (선택)</div><input value={authForm.referralCode} onChange={e=>setAuthForm({...authForm,referralCode:e.target.value})} placeholder="추천 코드 있으면 입력" className="w-full bg-amber-50 border border-amber-200 rounded-2xl px-5 py-4 text-[14px]"/><div className="text-[10px] text-amber-600 mt-1">추천 코드 입력하면 1,900포인트 혜택!</div></div>}
+          {showAuth==="signup" && <div><div className="text-[12px] font-bold text-black/70 mb-1">친구 추천 코드 (선택)</div><input value={authForm.referralCode} onChange={e=>setAuthForm({...authForm,referralCode:e.target.value})} placeholder="추천 코드 있으면 입력" className="w-full bg-amber-50 border border-amber-200 rounded-2xl px-5 py-4 text-[14px]"/><div className="text-[12px] text-amber-600 mt-1">추천 코드 입력하면 1,900포인트 혜택!</div></div>}
           {showAuth==="signup" && <label className="flex items-start gap-2 text-[12px] text-black/60"><input type="checkbox" checked={authForm.agree} onChange={e=>setAuthForm({...authForm,agree:e.target.checked})} className="mt-0.5"/><span>[필수] <a href="/terms" target="_blank" rel="noopener" className="underline font-bold">이용약관</a> 및 <a href="/privacy" target="_blank" rel="noopener" className="underline font-bold">개인정보 처리방침</a>에 동의합니다</span></label>}
           <button onClick={submitAuth} className="w-full bg-[#3D2C00] text-white rounded-full py-4 font-bold">{showAuth==="signup"?"가입하기":"로그인"}</button>
           {showAuth==="login" && <button onClick={()=>{setResetStep("request"); setResetEmail(authForm.email); setResetCode(""); setResetPw("");}} className="w-full text-[12px] text-black/70 underline">비밀번호를 잊으셨나요?</button>}
