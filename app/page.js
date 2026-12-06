@@ -919,22 +919,21 @@ export default function Page(){
           {step===1 && <div className="mt-8"><h2 className="text-[26px] font-black">이름을 알려주세요</h2><p className="text-[13px] text-black/70 mt-1">절약 결과를 저장할 때 필요해요</p><input value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="박현용" className="mt-4 w-full bg-gray-50 border rounded-2xl px-6 py-5 text-[18px] font-bold"/><button onClick={()=>{if(!form.name) return alert("이름 입력"); setStep(2);}} className="mt-6 w-full bg-[#3D2C00] text-white rounded-full py-4 font-bold">다음</button></div>}
 
           {step===2 && <div className="mt-8">
-            <h2 className="text-[26px] font-black leading-tight">통신비 정보를<br/>입력해주세요</h2>
+            <h2 className="text-[26px] font-black leading-tight">통신비 정보 입력</h2>
             <div className="mt-6 space-y-5">
               <div>
-                <div className="text-[12px] font-bold mb-2">통신사{chgBadge(["carrier"])}</div>
+                <div className="text-[15px] font-bold mb-2.5">통신사{chgBadge(["carrier"])}</div>
                 <div className="grid grid-cols-4 gap-2">{["SKT","KT","LGU+","알뜰폰"].map(c=><button key={c} onClick={()=>setForm({...form,carrier:c})} className={"py-3 rounded-xl border font-bold text-[14px] "+(form.carrier===c?"bg-[#3D2C00] text-white border-black":"bg-white")}>{c}</button>)}</div>
               </div>
               <div>
-                <div className="text-[12px] font-bold mb-2">현재 요금제 금액{chgBadge(["phoneFee"])}</div>
+                <div className="text-[15px] font-bold mb-2.5">현재 요금제 금액{chgBadge(["phoneFee"])}</div>
                 <div className="relative">
                   <input value={form.phoneFee} onChange={e=>{const raw=e.target.value.replace(/[^0-9]/g,""); if(raw===""){setForm({...form,phoneFee:""}); return;} const num=Number(raw); setForm({...form,phoneFee:formatComma(num)});}} placeholder="69,000" inputMode="numeric" className="w-full bg-gray-50 border rounded-2xl px-5 py-4 pr-12 text-[18px] font-bold"/>
                   <span className="absolute right-5 top-1/2 -translate-y-1/2 text-[14px] font-bold text-black/60">원</span>
                 </div>
-                <div className="text-[11px] text-black/60 mt-1">숫자만 입력하면 천단위 자동 표시, 0까지 모두 삭제 가능</div>
               </div>
               <div>
-                <div className="text-[12px] font-bold mb-2">월 데이터 사용량{chgBadge(["dataUsage"])}</div>
+                <div className="text-[15px] font-bold mb-2.5">월 데이터 사용량{chgBadge(["dataUsage"])}</div>
                 <div className="relative">
                   <input value={form.dataUsage} onChange={e=>{const raw=e.target.value.replace(/[^0-9]/g,""); if(raw===""){setForm({...form,dataUsage:""}); return;} setForm({...form,dataUsage:raw});}} placeholder="11" inputMode="numeric" className="w-full bg-gray-50 border rounded-2xl px-5 py-4 pr-12 text-[18px] font-bold"/>
                   <span className="absolute right-5 top-1/2 -translate-y-1/2 text-[14px] font-bold text-black/60">GB</span>
