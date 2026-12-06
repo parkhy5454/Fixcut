@@ -953,7 +953,7 @@ export default function Page(){
 
           {step===4 && <div className="mt-8">
             <h2 className="text-[26px] font-black leading-tight">대출 정보 입력{chgBadge(["loans"])}</h2>
-            <p className="text-[16px] text-black/70 mt-1">여러 건이면 + 버튼으로 추가 (없으면 비워두고 결과 보기)</p>
+            <p className="text-[16px] text-black/70 mt-1">여러 건이면 + 버튼으로 추가</p>
             <div className="mt-6 space-y-4">
               {form.loans.map((loan, idx)=>(
                 <div key={idx} className="bg-gray-50 border rounded-[20px] p-4 relative">
