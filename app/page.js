@@ -991,11 +991,11 @@ export default function Page(){
           </div>}
           {step===5 && <div className="mt-8">
             <div className="mt-8">
-              <h3 className="font-black text-[16px]">예금·적금 (선택){chgBadge(["deposits"])}</h3>
-              <p className="text-[14px] text-black/70 mt-1">가입 중인 예금·적금이 있으면 입력하세요. 금감원 기본금리 1위와 비교해 늘어나는 이자를 보여 줍니다.</p>
+              <h3 className="font-black text-[18px]">예금·적금 (선택){chgBadge(["deposits"])}</h3>
+              <p className="text-[16px] text-black/70 mt-1">금감원 기본금리 1위와 비교해 늘어나는 이자를 보여 줍니다.</p>
               {(form.deposits || []).map((dep, idx)=>(
                 <div key={idx} className="border rounded-2xl p-4 mt-3 space-y-2">
-                  <div className="flex justify-between items-center"><span className="text-[14px] font-bold text-black/70">예금·적금 {idx+1}</span><button onClick={()=>setForm({...form, deposits:(form.deposits||[]).filter((_,i)=>i!==idx)})} className="text-[13px] bg-red-50 text-red-500 border border-red-100 rounded-full px-3 py-1">삭제</button></div>
+                  <div className="flex justify-between items-center"><span className="text-[16px] font-bold text-black/70">예금·적금 {idx+1}</span><button onClick={()=>setForm({...form, deposits:(form.deposits||[]).filter((_,i)=>i!==idx)})} className="text-[14px] bg-red-50 text-red-500 border border-red-100 rounded-full px-3 py-1">삭제</button></div>
                   <select value={dep.kind||""} onChange={e=>{const nd=[...(form.deposits||[])]; nd[idx]={...nd[idx], kind:e.target.value}; setForm({...form, deposits:nd});}} className="w-full bg-white border rounded-xl px-4 py-3.5 text-[16px] font-bold"><option value="">종류 선택</option><option value="deposit">정기예금</option><option value="savings">적금</option></select>
                   {instField(dep, depInstList(dep.kind), patch=>{const nd=[...(form.deposits||[])]; nd[idx]={...nd[idx], ...patch}; setForm({...form, deposits:nd});})}
                   <input value={dep.amount||""} onChange={e=>{const raw=e.target.value.replace(/[^0-9]/g,""); const nd=[...(form.deposits||[])]; nd[idx]={...nd[idx], amount: raw===""?"":formatComma(Number(raw))}; setForm({...form, deposits:nd});}} inputMode="numeric" placeholder="예금 잔액 또는 월 납입금 (원)" className="w-full bg-white border rounded-xl px-4 py-3.5 text-[16px] font-bold"/>
