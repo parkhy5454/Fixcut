@@ -56,8 +56,8 @@ export default function Privacy(){
         <div className="mt-3 border rounded-xl overflow-hidden text-[12px]">
           <div className="grid grid-cols-4 bg-black/5 font-bold"><div className="p-2">이전받는 자</div><div className="p-2">이전 항목</div><div className="p-2">목적</div><div className="p-2">서버 위치 · 보관</div></div>
           <div className="grid grid-cols-4 border-t"><div className="p-2">Resend (Resend Inc.)</div><div className="p-2">이메일 주소, 발송 메일 내용(인증번호 포함)</div><div className="p-2">인증·알림 메일 발송</div><div className="p-2">도쿄 리전 (ap-northeast-1) · 발송 로그 보관 기간 [확인 필요]</div></div>
-          <div className="grid grid-cols-4 border-t"><div className="p-2">Vercel</div><div className="p-2">서비스 이용 과정의 요청 정보 전체</div><div className="p-2">웹사이트 호스팅</div><div className="p-2">[확인 필요: 함수 리전]</div></div>
-          <div className="grid grid-cols-4 border-t"><div className="p-2">Neon</div><div className="p-2">회원 정보, 진단 기록(암호화 저장)</div><div className="p-2">데이터 저장</div><div className="p-2">[확인 필요: DB 리전]</div></div>
+          <div className="grid grid-cols-4 border-t"><div className="p-2">Vercel</div><div className="p-2">서비스 이용 과정의 요청 정보 전체</div><div className="p-2">웹사이트 호스팅</div><div className="p-2">싱가포르 (sin1) · 로그 보관 정책에 따름</div></div>
+          <div className="grid grid-cols-4 border-t"><div className="p-2">Neon</div><div className="p-2">회원 정보, 진단 기록(암호화 저장)</div><div className="p-2">데이터 저장</div><div className="p-2">싱가포르 (aws-ap-southeast-1) · 회원 탈퇴 시까지</div></div>
         </div>
         <p className="mt-3">이전 방법은 네트워크를 통한 전송입니다. 이전된 정보는 위 보관 기간 또는 회원 탈퇴 시까지 보관하며, 이후 지체 없이 파기합니다. 이용자는 국외 이전을 원하지 않는 경우 회원 가입을 하지 않을 수 있으며, 가입 후에는 탈퇴로 이전을 중단할 수 있습니다.</p>
       </section>
