@@ -807,7 +807,7 @@ export default function Page(){
 
         {tab==="home" && <div className="mt-8">
           <div className="bg-[#FFD23F] text-[#1A1A1A] rounded-[28px] p-7"><h1 className="text-[30px] font-black leading-[1.1]">매달 새는 고정비,<br/><span className="text-[#B45309]">지금 찾아보세요</span></h1><button onClick={()=>{setTab("diag"); setStep(1);}} className="mt-6 bg-white text-black rounded-full px-6 py-3.5 font-black w-full">무료 진단 시작하기</button></div>
-          {auth && <div className="mt-4 bg-gradient-to-br from-amber-300 to-orange-400 rounded-[24px] p-5 flex justify-between items-center"><div><div className="text-[11px] font-black bg-[#3D2C00] text-white px-2 py-0.5 rounded-full inline-block">친구 추천 이벤트</div><div className="font-black text-[16px] mt-2 leading-tight">친구 추천하면<br/>둘 다 3,900포인트 지급!</div><div className="text-[11px] mt-1 opacity-70">내 코드: {referralCode}</div></div><button onClick={()=>setTab("referral")} className="bg-[#3D2C00] text-white rounded-full px-4 py-2.5 text-[12px] font-black">공유하기</button></div>}
+          {auth && <div className="mt-4 bg-gradient-to-br from-amber-300 to-orange-400 rounded-[24px] p-5 flex justify-between items-center"><div><div className="text-[11px] font-black bg-[#3D2C00] text-white px-2 py-0.5 rounded-full inline-block">친구 추천 이벤트</div><div className="font-black text-[16px] mt-2 leading-tight">친구 추천하면<br/>둘 다 1,900포인트 지급!</div><div className="text-[11px] mt-1 opacity-70">내 코드: {referralCode}</div></div><button onClick={()=>setTab("referral")} className="bg-[#3D2C00] text-white rounded-full px-4 py-2.5 text-[12px] font-black">공유하기</button></div>}
           <YearEndTaxCard/>
         </div>}
 
