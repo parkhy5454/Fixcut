@@ -943,7 +943,7 @@ export default function Page(){
             <div className="mt-6 flex gap-2"><button onClick={()=>setStep(1)} className="flex-1 bg-black/5 rounded-full py-4 font-bold">이전</button><button onClick={()=>setStep(3)} className="flex-[2] bg-[#3D2C00] text-white rounded-full py-4 font-bold">다음</button></div>
           </div>}
 
-          {step===3 && <div className="mt-8"><h2 className="text-[26px] font-black">구독 중인 OTT{chgBadge(["ott","ottAction"])}</h2><p className="text-[13px] text-black/70 mt-1">해당하는 항목을 모두 선택하세요</p><div className="mt-6 space-y-2">{[
+          {step===3 && <div className="mt-8"><h2 className="text-[26px] font-black">구독 중인 OTT{chgBadge(["ott","ottAction"])}</h2><div className="mt-6 space-y-2">{[
             {key:"netflix",name:"넷플릭스",price:"17,000원"},
             {key:"youtube",name:"유튜브 프리미엄",price:"14,900원"},
             {key:"disney",name:"디즈니+",price:"9,900원"},
