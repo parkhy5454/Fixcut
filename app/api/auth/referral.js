@@ -22,9 +22,9 @@ export async function ensureTables(sql){
   await migrateLegacyData(sql);
 }
 
-function makeCode(email){
-  const base = (email.split("@")[0] || "").replace(/[^a-zA-Z0-9]/g, "").slice(0, 6).toUpperCase() || "FIX";
-  return base + randomBytes(3).toString("hex").toUpperCase();
+// 추천 코드는 무작위 8자리(16진수)만 쓴다. 이메일 아이디 일부가 노출되지 않도록 email은 쓰지 않는다.
+function makeCode(){
+  return randomBytes(4).toString("hex").toUpperCase();
 }
 
 // 회원의 추천 코드를 가져오고, 없으면 서버에서 만들어 저장한다
@@ -33,7 +33,7 @@ export async function ensureReferralCode(sql, id, email){
   if(rows[0]?.referral_code) return rows[0].referral_code;
   for(let i = 0; i < 5; i++){
     try{
-      const upd = await sql`UPDATE users SET referral_code=${makeCode(email)} WHERE id=${id} AND referral_code IS NULL RETURNING referral_code`;
+      const upd = await sql`UPDATE users SET referral_code=${makeCode()} WHERE id=${id} AND referral_code IS NULL RETURNING referral_code`;
       if(upd.length) return upd[0].referral_code;
     }catch(e){ /* 코드 중복 등 드문 경우 재시도 */ }
     const again = await sql`SELECT referral_code FROM users WHERE id=${id} LIMIT 1`;
