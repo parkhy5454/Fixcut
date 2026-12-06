@@ -1,1 +1,2 @@
-import "./globals.css";export const metadata={title:"FIXCUT"};export default function RootLayout({children}){return <html lang="ko"><body>{children}</body></html>}
+import "./globals.css";export const metadata={title:"Fixcut", description:"고정비 절감 진단", appleWebApp:{capable:true, title:"Fixcut", statusBarStyle:"default"}};
+export const viewport={themeColor:"#FFD23F"};export default function RootLayout({children}){return <html lang="ko"><body>{children}</body></html>}
