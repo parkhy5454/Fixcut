@@ -935,9 +935,9 @@ export default function Page(){
           {changeInfo?.items?.length>0 && <div className="mb-3 rounded-2xl border px-4 py-3 text-[12px] space-y-1">{changeInfo.items.map(x=><div key={x.label}><b>{x.label}</b> {x.text}</div>)}</div>}
           {changeInfo && changeInfo.from!=null && changeInfo.from!==changeInfo.to && <div className="mb-3 rounded-2xl bg-[#f5f3ff] text-[#5b21b6] px-4 py-3 text-[13px] font-bold text-center">이전 절약 총액 {formatComma(changeInfo.from)}원 → 이번 {formatComma(changeInfo.to)}원 ({changeInfo.to>changeInfo.from?"+":"-"}{formatComma(Math.abs(changeInfo.to-changeInfo.from))}원)</div>}
           {profitBox(sumGain(result.details,false), sumGain(result.details,true), true)}
-          {!canSeeFull && <><button onClick={()=>setShowDetail(v=>!v)} className="mt-2 w-full bg-black/5 rounded-2xl py-3 text-[13px] font-bold">{showDetail?"상세 내역 접기 ▴":"항목별 절감 내역·상세 체크리스트 보기 ▾"}</button>
+          {!canSeeFull && <><button onClick={()=>setShowDetail(v=>!v)} className="mt-2 w-full bg-black/5 rounded-2xl py-3 text-[13px] font-bold">{showDetail?"상세 내역 접기 ▴":"항목별 절감 방법·상세 체크리스트 보기 ▾"}</button>
           {showDetail && <div className="mt-2 rounded-2xl border-2 border-dashed border-black/20 p-5 text-center">
-            <div className="text-[14px] font-black">항목별 절감 내역과 상세 체크리스트</div>
+            <div className="text-[14px] font-black">항목별 절감 방법과 상세 체크리스트</div>
             <div className="text-[12px] text-black/70 mt-1">3,900포인트로 30일 동안 열람할 수 있어요 · 보유 {formatComma(points.balance)}P</div>
             {points.balance>=3900
               ? <button onClick={unlockWithPoints} className="mt-3 w-full bg-[#3D2C00] text-white rounded-full py-3 font-bold text-[14px]">3,900포인트로 열람하기</button>
