@@ -714,11 +714,12 @@ export default function Page(){
     setChangeInfo({from: savedTotal, to: r.total, items: savedInputs ? diffInputs(savedInputs, snapInputs(form)) : []});
     setSavedTotal(r.total);
     setSavedInputs(snapInputs(form));
+    // 비회원 진단 기록은 저장하지 않는다 (계산 결과만 화면에 보여준다)
+    if(!auth) return;
     try{
       const res = await fetch("/api/save",{method:"POST",headers:{"Content-Type":"application/json", ...authHeaders()},body:JSON.stringify({name:form.name,phone:auth?.phone||"",email:auth?.email||"",total:r.total,details:r.details,inputs:{carrier:form.carrier,phoneFee:form.phoneFee,dataUsage:form.dataUsage,ott:form.ott,ottAction:form.ottAction,loans:form.loans,deposits:form.deposits,pensions:form.pensions}})});
       const d = await res.json().catch(()=>({}));
       if(!res.ok){ alert(d.error || "진단 기록을 저장하지 못했습니다"); return; }
-      if(!auth) alert("로그인하지 않아서 이 기록은 내 기록에 저장되지 않았어요");
     }catch(e){ alert("네트워크 오류로 진단 기록을 저장하지 못했습니다"); }
   };
   // 신용점수 -> 금감원 공시 구간 (900 초과, 801~900, 701~800, 601~700, 501~600, 401~500, 301~400, 300 이하)
@@ -1087,6 +1088,7 @@ export default function Page(){
                 <button onClick={()=>setShowLoanRef(!showLoanRef)} className="mt-6 w-full border rounded-2xl py-3.5 font-bold text-[13px] flex justify-between items-center px-4 hover:bg-gray-50"><span>대출 금리 비교 <span className="text-[11px] text-black/60">(참고용, 절약액 미포함)</span></span><span className="text-black/60">{showLoanRef?"접기 ▲":"보기 ▼"}</span></button>
                 {showLoanRef && result.compare && result.compare.length>0 && <div className="mt-6"><div className="text-[13px] font-black">대출 금리 비교 <span className="text-[11px] font-bold text-black/60">(참고용, 절약액에는 포함 안 됨)</span></div><div className="mt-2 space-y-2">{result.compare.map((c,i)=><div key={i} className="border rounded-2xl p-3 text-[12px]"><div className="flex justify-between gap-2"><span className="font-bold">{c.kind} · 내 금리 {c.rate}%</span><span className="font-bold whitespace-nowrap">금감원 최저 {c.B}%</span></div><div className="text-black/70 mt-1">{c.text}</div>{c.special && <div className="text-black/60 mt-0.5">{c.special}</div>}</div>)}</div></div>}
                 {result.details.length===0 && <div className="text-center py-10 bg-gray-50 rounded-2xl mt-4"><div className="text-[13px] font-bold">절약할 항목이 없어요!</div><div className="text-[11px] text-black/60 mt-1">이미 알뜰하게 관리 중이시네요</div></div>}<div className="mt-4 text-[11px] text-black/60 leading-relaxed">※ 추정치입니다. 알뜰폰 요금은 데이터 15GB 이하 기준 19,900원(초과 29,700원), 대환 기준금리는 {result.benchText ?? "3.2%(고정값)"}로 가정하고, 대출 원금 전체를 금리 차이만큼 낮춘다고 계산했습니다. {result.asOf ? "금감원 공시 기준 "+result.asOf+", " : ""}실제 조건과 결과는 다를 수 있습니다.</div><div className="mt-2 text-[11px] text-black/60 leading-relaxed">대환 기준금리는 금융감독원 '금융상품 한눈에'의 주택담보·신용·전세자금대출 상품별 평균금리 중 최저값이며, 우대 조건이 적용된 상품을 포함합니다. 실제 적용 금리는 개인의 신용도, 담보, 조건에 따라 달라질 수 있습니다. 신용대출 금리는 CB사(NICE·KCB) 신용점수 구간별로 공시된 직전월 신규 취급 대출의 가중평균금리입니다.</div>
+                {!auth && <div className="mt-6 rounded-2xl bg-[#FFD23F] p-5 text-center"><div className="font-black text-[15px]">로그인하면 이 결과를 저장하고 포인트도 받고 절감 방법도 확인하세요</div><button onClick={()=>setShowAuth("signup")} className="mt-3 bg-[#3D2C00] text-white rounded-full px-6 py-3 font-bold text-[14px]">회원가입하고 포인트 받기</button></div>}
           </>}
                 {PARTNER_UI && auth && <div className="mt-4 rounded-2xl border p-4 space-y-2">
                   <div className="text-[14px] font-black">대출 상담 신청</div>
