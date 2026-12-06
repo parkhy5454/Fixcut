@@ -1156,7 +1156,7 @@ export default function Page(){
 
         {tab==="my" && <div className="mt-8">
           {auth && <MemberExtras email={auth.email}/>}
-          {!auth ? null :
+          {!auth ? <div className="text-center py-20"><div className="font-bold mt-2">로그인</div><button onClick={()=>setShowAuth("signup")} className="mt-4 bg-[#3D2C00] text-white rounded-full px-6 py-2">회원가입</button></div> :
           <div>
             <div className="flex items-center gap-4">
               <div className="w-16 h-16 bg-[#3D2C00] rounded-[20px] flex items-center justify-center text-white font-black text-[22px]">{auth.name[0]}</div>
