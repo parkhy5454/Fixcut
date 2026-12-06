@@ -97,7 +97,7 @@ const TabIcon = ({active, color, children}) => (
 const NAV = [
   {key:"home", label:"홈", color:"#111111", icon:<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>},
   {key:"diag", label:"진단", color:"#7C3AED", icon:<><path d="M4 19V5"/><path d="M4 19h16"/><path d="m8 15 3-4 3 2 5-6"/></>},
-  {key:"saving", label:"절약", color:"#10B981", icon:<><circle cx="12" cy="12" r="9"/><path d="M9 9h4.5a1.5 1.5 0 0 1 0 3h-2.5a1.5 1.5 0 0 0 0 3H15"/><path d="M12 7v10"/></>},
+  {key:"saving", label:"절감", color:"#10B981", icon:<><circle cx="12" cy="12" r="9"/><path d="M9 9h4.5a1.5 1.5 0 0 1 0 3h-2.5a1.5 1.5 0 0 0 0 3H15"/><path d="M12 7v10"/></>},
   {key:"records", label:"기록", color:"#0EA5E9", icon:<><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>},
   {key:"referral", label:"추천", color:"#F59E0B", icon:<path d="M12 20s-7.5-4.4-7.5-9.5A4.2 4.2 0 0 1 12 8a4.2 4.2 0 0 1 7.5 2.5C19.5 15.6 12 20 12 20z"/>},
   {key:"my", label:"설정", color:"#64748B", icon:<><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1l2.1-2.1M17 7l2.1-2.1"/></>},
@@ -187,7 +187,7 @@ function MemberExtras({ email }){
     </div>
     <div className="border rounded-2xl p-5 space-y-3">
       <div className="font-black text-[14px]">가족 합산</div>
-      <div className="text-[12px] text-black/70">가족이 서로 수락하면 최근 진단의 절약 가능 금액을 한 화면에 모아 봐요. 가입된 이메일로만 요청할 수 있어요.</div>
+      <div className="text-[12px] text-black/70">가족이 서로 수락하면 최근 진단의 절감 가능 금액을 한 화면에 모아 봐요. 가입된 이메일로만 요청할 수 있어요.</div>
       <div className="flex gap-2">
         <input value={target} onChange={e=>setTarget(e.target.value)} placeholder="가족의 가입 이메일" className="flex-1 bg-white border rounded-xl px-3 py-2 text-[14px]"/>
         <button onClick={invite} className="bg-[#3D2C00] text-white rounded-full px-4 text-[12px] font-bold">요청</button>
@@ -200,7 +200,7 @@ function MemberExtras({ email }){
           <button onClick={()=>familyAction("remove", m.id)} className="bg-black/10 rounded-full px-3 py-1 font-bold">끊기</button>
         </div>
       </div>)}
-      {family && <div className="text-[14px] font-bold">가족 합산 절약 가능 금액: {won(family.familyTotal)}</div>}
+      {family && <div className="text-[14px] font-bold">가족 합산 절감 가능 금액: {won(family.familyTotal)}</div>}
     </div>
     <div className="border rounded-2xl p-5 space-y-2">
       <div className="flex justify-between items-center"><div className="font-black text-[14px]">열람권</div><div className="text-[12px] font-bold">보유 {tickets}장</div></div>
@@ -411,7 +411,7 @@ export default function Page(){
       if(!s) return;
       const saved=JSON.parse(s);
       if(!saved.email) return;
-      fetch("/api/auth/me?email="+encodeURIComponent(saved.email))
+      fetch("/api/auth/me", {headers: {"X-User-Email": saved.email, ...(localStorage.getItem("fixcut_token") ? {Authorization: "Bearer "+localStorage.getItem("fixcut_token")} : {})}})
         .then(r=>r.json())
         .then(d=>{
           if(!d.ok||!d.user||d.mock) return;
@@ -478,7 +478,7 @@ export default function Page(){
       .catch(()=>setMyRecords("error"));
   },[tab, auth]);
 
-  // 절약 탭을 열었는데 이 브라우저에 결과가 없으면, DB의 최근 진단 기록을 불러온다
+  // 절감 탭을 열었는데 이 브라우저에 결과가 없으면, DB의 최근 진단 기록을 불러온다
   useEffect(()=>{
     if(tab!=="saving" || !auth?.email || result) return;
     fetch("/api/my-diagnoses?email="+encodeURIComponent(auth.email), {headers: authHeaders()})
@@ -739,7 +739,7 @@ export default function Page(){
     const wrap=dark?"bg-[#3D2C00] text-white":"bg-gray-50 text-black";
     const sub=dark?"text-white/60":"text-black/70";
     const row=(label,v,big)=><div className="flex justify-between items-baseline gap-2"><span className={"text-[12px] "+sub}>{label}</span><span className={"font-black whitespace-nowrap "+(big?"text-[18px]":"text-[14px]")}>{formatComma(v)}원<span className={"text-[12px] font-bold ml-1 "+sub}>(연 {formatComma(v*12)}원)</span></span></div>;
-    return <div className={"rounded-2xl p-4 space-y-1.5 "+wrap}>{row("절약 총액 (월)",save,false)}{row("수익 총액 (월)",gain,false)}{!hideTotal && <div className={"border-t pt-2 mt-1 "+(dark?"border-white/20":"border-black/10")}>{row("전체 수익 (월)",tot,true)}</div>}<div className={"text-[12px] "+sub}>연 금액은 현재 조건이 1년 유지된다고 가정한 추정치입니다.</div></div>;
+    return <div className={"rounded-2xl p-4 space-y-1.5 "+wrap}>{row("절감 총액 (월)",save,false)}{row("수익 총액 (월)",gain,false)}{!hideTotal && <div className={"border-t pt-2 mt-1 "+(dark?"border-white/20":"border-black/10")}>{row("전체 수익 (월)",tot,true)}</div>}<div className={"text-[12px] "+sub}>연 금액은 현재 조건이 1년 유지된다고 가정한 추정치입니다.</div></div>;
   };
   const instField=(item, options, patch)=>{
     const isCustom=!!item.instCustom;
@@ -880,7 +880,7 @@ export default function Page(){
         objectType: "feed",
         content: {
           title: "Fixcut - 고정비 절감 진단",
-          description: "친구 추천으로 함께 절약해요! 추천 코드: " + referralCode,
+          description: "친구 추천으로 함께 절감해요! 추천 코드: " + referralCode,
           imageUrl: window.location.origin + "/icon-512.png",
           link: { mobileWebUrl: shareLink, webUrl: shareLink },
         },
@@ -891,7 +891,7 @@ export default function Page(){
       console.error("kakao share", e);
     }
     if(navigator.share){
-      navigator.share({title:"FIXCUT - 고정비 절약 진단", text:"친구 추천으로 함께 절약해요! 내 코드: "+referralCode, url:shareLink});
+      navigator.share({title:"Fixcut - 고정비 절감 진단", text:"친구 추천으로 함께 절감해요! 내 코드: "+referralCode, url:shareLink});
     } else {
       copyLink();
       alert("링크가 복사되었습니다! 카톡에 붙여넣기 하세요");
@@ -902,7 +902,7 @@ export default function Page(){
     <main className="min-h-screen bg-[#FFF9E6] pb-[96px] overflow-x-hidden">
       <div className="max-w-[480px] mx-auto px-5 py-5">
         <div className="flex justify-between items-center">
-          <div className="flex items-center gap-2"><div className="w-[42px] h-[42px] bg-[#3D2C00] rounded-[10px] flex items-center justify-center text-[#FFD23F] font-black tracking-tight">FC</div><span className="font-black">FIXCUT</span>{isAdmin && <span className="ml-1 text-[12px] bg-red-500 text-white px-2 py-0.5 rounded-full">ADMIN</span>}</div>
+          <div className="flex items-center gap-2"><div className="w-[42px] h-[42px] bg-[#3D2C00] rounded-[10px] flex items-center justify-center text-[#FFD23F] font-black tracking-tight">FC</div><span className="font-black">Fixcut</span>{isAdmin && <span className="ml-1 text-[12px] bg-red-500 text-white px-2 py-0.5 rounded-full">ADMIN</span>}</div>
           <div className="flex items-center gap-2">{auth ? <><span className="text-[12px] font-bold">{auth.name}님</span><button onClick={()=>{localStorage.removeItem("fixcut_auth"); localStorage.removeItem("fixcut_token"); localStorage.removeItem("fixcut_otp"); setAuth(null); setMyRecords([]); setTab("home");}} className="text-[12px] bg-black/5 px-3 py-1 rounded-full">로그아웃</button></> : <><button onClick={()=>setShowAuth("login")} className="text-[12px] font-bold">로그인</button><button onClick={()=>setShowAuth("signup")} className="text-[12px] bg-[#3D2C00] text-white px-4 py-1.5 rounded-full font-bold">회원가입</button></>}</div>
         </div>
 
@@ -916,7 +916,7 @@ export default function Page(){
           <div className="w-full h-1.5 bg-black/5 rounded-full"><div className="h-full bg-[#3D2C00] transition-all" style={{width: widthPercent}}></div></div>
           <div className="mt-2 flex justify-between text-[16px] font-bold text-black/60"><span className={step>=1?"text-black font-bold":""}>이름</span><span className={step>=2?"text-black font-bold":""}>통신비</span><span className={step>=3?"text-black font-bold":""}>구독</span><span className={step>=4?"text-black font-bold":""}>대출</span><span className={step>=5?"text-black font-bold":""}>예/적금</span><span className={step>=6?"text-black font-bold":""}>연금</span></div>
           
-          {step===1 && <div className="mt-8"><h2 className="text-[26px] font-black">이름을 알려주세요</h2><p className="text-[14px] text-black/70 mt-1">절약 결과를 저장할 때 필요해요</p><input value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="박현용" className="mt-4 w-full bg-gray-50 border rounded-2xl px-6 py-5 text-[18px] font-bold"/><button onClick={()=>{if(!form.name) return alert("이름 입력"); setStep(2);}} className="mt-6 w-full bg-[#3D2C00] text-white rounded-full py-4 font-bold">다음</button></div>}
+          {step===1 && <div className="mt-8"><h2 className="text-[26px] font-black">이름을 알려주세요</h2><p className="text-[14px] text-black/70 mt-1">절감 결과를 저장할 때 필요해요</p><input value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="박현용" className="mt-4 w-full bg-gray-50 border rounded-2xl px-6 py-5 text-[18px] font-bold"/><button onClick={()=>{if(!form.name) return alert("이름 입력"); setStep(2);}} className="mt-6 w-full bg-[#3D2C00] text-white rounded-full py-4 font-bold">다음</button></div>}
 
           {step===2 && <div className="mt-8">
             <h2 className="text-[26px] font-black leading-tight">통신비 정보 입력</h2>
@@ -949,7 +949,7 @@ export default function Page(){
             {key:"disney",name:"디즈니+",price:"9,900원"},
             {key:"tving",name:"티빙",price:"13,900원"},
             {key:"wavve",name:"웨이브",price:"13,900원"},
-          ].map(k=><div key={k.key} className="space-y-2"><label className={"flex items-center justify-between p-5 border rounded-2xl cursor-pointer "+(form.ott[k.key]?"bg-[#3D2C00] text-white border-black":"bg-white")}><div className="flex items-center gap-3"><input type="checkbox" checked={form.ott[k.key]} onChange={e=>setForm({...form,ott:{...form.ott,[k.key]:e.target.checked}})} className="w-6 h-6"/><span className="font-bold text-[16px]">{k.name}</span></div><span className={"text-[14px] "+(form.ott[k.key]?"text-white/70":"text-black/60")}>{k.price}</span></label>{form.ott[k.key] && <select value={(form.ottAction||{})[k.key]||"keep"} onChange={e=>setForm({...form,ottAction:{...(form.ottAction||{}),[k.key]:e.target.value}})} className="w-full border rounded-xl px-3 py-3 text-[16px] bg-white"><option value="keep">절감 방법 선택 (유지)</option><option value="cancel">해지 (월 전액 절약)</option>{Object.entries(OTT_OPTIONS[k.key]||{}).map(([id,o])=><option key={id} value={id}>{o.label}</option>)}</select>}</div>)}</div><div className="mt-6 flex gap-2"><button onClick={()=>setStep(2)} className="flex-1 bg-black/5 rounded-full py-4 font-bold">이전</button><button onClick={()=>setStep(4)} className="flex-[2] bg-[#3D2C00] text-white rounded-full py-4 font-bold">다음</button></div></div>}
+          ].map(k=><div key={k.key} className="space-y-2"><label className={"flex items-center justify-between p-5 border rounded-2xl cursor-pointer "+(form.ott[k.key]?"bg-[#3D2C00] text-white border-black":"bg-white")}><div className="flex items-center gap-3"><input type="checkbox" checked={form.ott[k.key]} onChange={e=>setForm({...form,ott:{...form.ott,[k.key]:e.target.checked}})} className="w-6 h-6"/><span className="font-bold text-[16px]">{k.name}</span></div><span className={"text-[14px] "+(form.ott[k.key]?"text-white/70":"text-black/60")}>{k.price}</span></label>{form.ott[k.key] && <select value={(form.ottAction||{})[k.key]||"keep"} onChange={e=>setForm({...form,ottAction:{...(form.ottAction||{}),[k.key]:e.target.value}})} className="w-full border rounded-xl px-3 py-3 text-[16px] bg-white"><option value="keep">절감 방법 선택 (유지)</option><option value="cancel">해지 (월 전액 절감)</option>{Object.entries(OTT_OPTIONS[k.key]||{}).map(([id,o])=><option key={id} value={id}>{o.label}</option>)}</select>}</div>)}</div><div className="mt-6 flex gap-2"><button onClick={()=>setStep(2)} className="flex-1 bg-black/5 rounded-full py-4 font-bold">이전</button><button onClick={()=>setStep(4)} className="flex-[2] bg-[#3D2C00] text-white rounded-full py-4 font-bold">다음</button></div></div>}
 
           {step===4 && <div className="mt-8">
             <h2 className="text-[26px] font-black leading-tight">대출 정보 입력{chgBadge(["loans"])}</h2>
@@ -1025,7 +1025,7 @@ export default function Page(){
           </div>}
         </div>}
 
-        {tab==="saving" && <div className="mt-6">{!result ? <div className="text-center py-20"><div className="text-[18px] font-bold">진단 먼저 해주세요</div><button onClick={()=>{setTab("diag"); setStep(1);}} className="mt-4 bg-[#3D2C00] text-white rounded-full px-6 py-2 text-[14px]">진단하기</button></div> : <div><h2 className="text-[26px] font-black">월 약 {formatComma(result.total)}원 절약 <span className="text-[14px] font-bold text-black/60">(추정)</span></h2><p className="text-[14px] text-black/70 mt-1">아래 방법으로 절약할 수 있어요</p>
+        {tab==="saving" && <div className="mt-6">{!result ? <div className="text-center py-20"><div className="text-[18px] font-bold">진단 먼저 해주세요</div><button onClick={()=>{setTab("diag"); setStep(1);}} className="mt-4 bg-[#3D2C00] text-white rounded-full px-6 py-2 text-[14px]">진단하기</button></div> : <div><h2 className="text-[26px] font-black">월 약 {formatComma(result.total)}원 절감 <span className="text-[14px] font-bold text-black/60">(추정)</span></h2><p className="text-[14px] text-black/70 mt-1">아래 방법으로 절감할 수 있어요</p>
           {auth && referralCode && <div className="mb-4 rounded-2xl bg-gradient-to-br from-amber-300 to-orange-400 p-4">
             <div className="text-[14px] font-black">친구 1명 추천하면 나도 1,900포인트, 친구도 1,900포인트</div>
             <div className="text-[12px] mt-1">포인트로 상세 리포트를 열람할 수 있어요 · 내 추천 코드 <b>{referralCode}</b></div>
@@ -1033,7 +1033,7 @@ export default function Page(){
             <button onClick={shareKakao} className="mt-3 w-full bg-[#3D2C00] text-white rounded-full py-3 font-bold text-[14px]">친구에게 공유하기</button>
           </div>}
           {changeInfo?.items?.length>0 && <div className="mb-3 rounded-2xl border px-4 py-3 text-[12px] space-y-1">{changeInfo.items.map(x=><div key={x.label}><b>{x.label}</b> {x.text}</div>)}</div>}
-          {changeInfo && changeInfo.from!=null && changeInfo.from!==changeInfo.to && <div className="mb-3 rounded-2xl bg-[#f5f3ff] text-[#5b21b6] px-4 py-3 text-[14px] font-bold text-center">이전 절약 총액 {formatComma(changeInfo.from)}원 → 이번 {formatComma(changeInfo.to)}원 ({changeInfo.to>changeInfo.from?"+":"-"}{formatComma(Math.abs(changeInfo.to-changeInfo.from))}원)</div>}
+          {changeInfo && changeInfo.from!=null && changeInfo.from!==changeInfo.to && <div className="mb-3 rounded-2xl bg-[#f5f3ff] text-[#5b21b6] px-4 py-3 text-[14px] font-bold text-center">이전 절감 총액 {formatComma(changeInfo.from)}원 → 이번 {formatComma(changeInfo.to)}원 ({changeInfo.to>changeInfo.from?"+":"-"}{formatComma(Math.abs(changeInfo.to-changeInfo.from))}원)</div>}
           {profitBox(sumGain(result.details,false), sumGain(result.details,true), true)}
           {!canSeeFull && <><button onClick={()=>setShowDetail(v=>!v)} className="mt-2 w-full bg-[#FFD23F] text-[#1A1A1A] border-2 border-[#3D2C00] rounded-2xl py-4 text-[16px] font-black shadow-md">{showDetail?"상세 내역 접기 ▴":"🔒 항목별 절감 방법·상세 체크리스트 보기 ▾"}</button>
           {showDetail && <div className="mt-2 rounded-2xl border-2 border-dashed border-black/20 p-5 text-center">
@@ -1084,9 +1084,9 @@ export default function Page(){
                     {Object.entries(pensionInfo.retirement.irp).map(([kind,list])=><div key={kind}><div className="text-black/70 mt-1">{kind}</div>{list.map((r,i)=><div key={i} className="flex justify-between gap-2"><span>{r.company}</span><span className="whitespace-nowrap">5년 {r.avg5}%</span></div>)}</div>)}
                     <div className="text-[12px] text-black/60 pt-1">과거 수익률은 미래 수익을 보장하지 않으며, 원리금보장과 비보장은 따로 비교해야 합니다.</div>
                   </div></div>}
-                <button onClick={()=>setShowLoanRef(!showLoanRef)} className="mt-6 w-full border rounded-2xl py-3.5 font-bold text-[14px] flex justify-between items-center px-4 hover:bg-gray-50"><span>대출 금리 비교 <span className="text-[12px] text-black/60">(참고용, 절약액 미포함)</span></span><span className="text-black/60">{showLoanRef?"접기 ▲":"보기 ▼"}</span></button>
-                {showLoanRef && result.compare && result.compare.length>0 && <div className="mt-6"><div className="text-[14px] font-black">대출 금리 비교 <span className="text-[12px] font-bold text-black/60">(참고용, 절약액에는 포함 안 됨)</span></div><div className="mt-2 space-y-2">{result.compare.map((c,i)=><div key={i} className="border rounded-2xl p-3 text-[12px]"><div className="flex justify-between gap-2"><span className="font-bold">{c.kind} · 내 금리 {c.rate}%</span><span className="font-bold whitespace-nowrap">금감원 최저 {c.B}%</span></div><div className="text-black/70 mt-1">{c.text}</div>{c.special && <div className="text-black/60 mt-0.5">{c.special}</div>}</div>)}</div></div>}
-                {result.details.length===0 && <div className="text-center py-10 bg-gray-50 rounded-2xl mt-4"><div className="text-[14px] font-bold">절약할 항목이 없어요!</div><div className="text-[12px] text-black/60 mt-1">이미 알뜰하게 관리 중이시네요</div></div>}<div className="mt-4 text-[12px] text-black/60 leading-relaxed">※ 추정치입니다. 알뜰폰 요금은 데이터 15GB 이하 기준 19,900원(초과 29,700원), 대환 기준금리는 {result.benchText ?? "3.2%(고정값)"}로 가정하고, 대출 원금 전체를 금리 차이만큼 낮춘다고 계산했습니다. {result.asOf ? "금감원 공시 기준 "+result.asOf+", " : ""}실제 조건과 결과는 다를 수 있습니다.</div><div className="mt-2 text-[12px] text-black/60 leading-relaxed">대환 기준금리는 금융감독원 '금융상품 한눈에'의 주택담보·신용·전세자금대출 상품별 평균금리 중 최저값이며, 우대 조건이 적용된 상품을 포함합니다. 실제 적용 금리는 개인의 신용도, 담보, 조건에 따라 달라질 수 있습니다. 신용대출 금리는 CB사(NICE·KCB) 신용점수 구간별로 공시된 직전월 신규 취급 대출의 가중평균금리입니다.</div>
+                <button onClick={()=>setShowLoanRef(!showLoanRef)} className="mt-6 w-full border rounded-2xl py-3.5 font-bold text-[14px] flex justify-between items-center px-4 hover:bg-gray-50"><span>대출 금리 비교 <span className="text-[12px] text-black/60">(참고용, 절감액 미포함)</span></span><span className="text-black/60">{showLoanRef?"접기 ▲":"보기 ▼"}</span></button>
+                {showLoanRef && result.compare && result.compare.length>0 && <div className="mt-6"><div className="text-[14px] font-black">대출 금리 비교 <span className="text-[12px] font-bold text-black/60">(참고용, 절감액에는 포함 안 됨)</span></div><div className="mt-2 space-y-2">{result.compare.map((c,i)=><div key={i} className="border rounded-2xl p-3 text-[12px]"><div className="flex justify-between gap-2"><span className="font-bold">{c.kind} · 내 금리 {c.rate}%</span><span className="font-bold whitespace-nowrap">금감원 최저 {c.B}%</span></div><div className="text-black/70 mt-1">{c.text}</div>{c.special && <div className="text-black/60 mt-0.5">{c.special}</div>}</div>)}</div></div>}
+                {result.details.length===0 && <div className="text-center py-10 bg-gray-50 rounded-2xl mt-4"><div className="text-[14px] font-bold">절감할 항목이 없어요!</div><div className="text-[12px] text-black/60 mt-1">이미 알뜰하게 관리 중이시네요</div></div>}<div className="mt-4 text-[12px] text-black/60 leading-relaxed">※ 추정치입니다. 알뜰폰 요금은 데이터 15GB 이하 기준 19,900원(초과 29,700원), 대환 기준금리는 {result.benchText ?? "3.2%(고정값)"}로 가정하고, 대출 원금 전체를 금리 차이만큼 낮춘다고 계산했습니다. {result.asOf ? "금감원 공시 기준 "+result.asOf+", " : ""}실제 조건과 결과는 다를 수 있습니다.</div><div className="mt-2 text-[12px] text-black/60 leading-relaxed">대환 기준금리는 금융감독원 '금융상품 한눈에'의 주택담보·신용·전세자금대출 상품별 평균금리 중 최저값이며, 우대 조건이 적용된 상품을 포함합니다. 실제 적용 금리는 개인의 신용도, 담보, 조건에 따라 달라질 수 있습니다. 신용대출 금리는 CB사(NICE·KCB) 신용점수 구간별로 공시된 직전월 신규 취급 대출의 가중평균금리입니다.</div>
                 {!auth && <div className="mt-6 rounded-2xl bg-[#FFD23F] p-5 text-center"><div className="font-black text-[16px]">로그인하면 이 결과를 저장하고 포인트도 받고 절감 방법도 확인하세요</div><button onClick={()=>setShowAuth("signup")} className="mt-3 bg-[#3D2C00] text-white rounded-full px-6 py-3 font-bold text-[14px]">회원가입하고 포인트 받기</button></div>}
           </>}
                 {PARTNER_UI && auth && <div className="mt-4 rounded-2xl border p-4 space-y-2">
@@ -1107,7 +1107,7 @@ export default function Page(){
                 : myRecords==="error" ? <p className="text-[12px] text-red-500 mt-2">기록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요</p>
                 : myRecords.length===0 ? <p className="text-[12px] text-black/70 mt-2">아직 저장된 진단 기록이 없어요</p>
                 : <div className="mt-3 space-y-2">{myRecords.map(r=><div key={r.id} className="border rounded-2xl p-4">
-                    <div className="flex justify-between"><span className="font-bold text-[14px]">{formatComma(r.total||0)}원 절약</span><span className="text-[12px] text-black/60">{fmtKst(r.created_at)}</span></div>
+                    <div className="flex justify-between"><span className="font-bold text-[14px]">{formatComma(r.total||0)}원 절감</span><span className="text-[12px] text-black/60">{fmtKst(r.created_at)}</span></div>
                     {profitBox(r.total||0, sumGain(r.details,true), false)}
                     {canSeeFull && sortDetails(r.details || []).length>0 && <div className="mt-2 space-y-1.5">{sortDetails(r.details || []).map((d,i)=><div key={i} className="flex justify-between items-center gap-2 text-[12px]"><span className="text-black/70 min-w-0"><span className="inline-block mr-1.5 text-[12px] font-bold px-1.5 py-0.5 rounded-full bg-black/5 text-black/60">{catOf(d)}</span>{d.title}</span><span className={"font-bold whitespace-nowrap "+(d.gain?"text-emerald-600":"text-violet-600")}>{d.gain?"+":"−"}{formatComma(d.save)}원</span></div>)}</div>}
                   </div>)}</div>}
@@ -1305,7 +1305,7 @@ export default function Page(){
               <div className="text-[12px] text-black/70 mt-1">회원에게 메일함을 확인하라고 안내하세요. 임시 비밀번호는 화면에 표시되지 않습니다.</div>
               <button onClick={()=>setRp({...rp, result:null})} className="mt-2 text-[12px] underline text-black/60">확인 후 지우기</button>
             </div>}
-          </div><div className="mt-4 grid grid-cols-3 gap-2"><div className="bg-[#3D2C00] text-white rounded-2xl p-4"><div className="text-[12px] text-white/60">총 회원</div><div className="text-[22px] font-black">{adminData.users.length}명</div></div><div className="bg-violet-600 text-white rounded-2xl p-4"><div className="text-[12px] text-white/60">절약 진단</div><div className="text-[22px] font-black">{adminData.savings.length}건</div></div><div className="bg-amber-400 text-black rounded-2xl p-4"><div className="text-[12px]">추천</div><div className="text-[22px] font-black">{adminData.referrals?.length||0}건</div></div></div><div className="mt-6"><div className="flex justify-between"><h3 className="font-black">회원 목록</h3><button onClick={loadAdmin} className="text-[12px] bg-black/5 px-3 py-1 rounded-full">새로고침</button></div><div className="mt-3 space-y-2">{adminData.users.map(u=><div key={u.id} className="border rounded-2xl p-4"><div className="flex justify-between items-center"><span className="font-bold">{u.name} {u.suspended && <span className="text-[12px] text-red-500">[정지]</span>}</span><span className="text-[12px] text-black/60">{u.created_at?.slice(0,10)}</span></div><div className="text-[12px] text-black/70 mt-1">{u.phone} | {u.email}</div><div className="mt-2 flex justify-end"><button onClick={async()=>{ if(!confirm((u.suspended?"정지를 해제":"정지")+"할까요?\n"+u.email)) return; try{ const r=await fetch("/api/admin/users/suspend",{method:"POST",headers:{"Content-Type":"application/json", ...authHeaders()},body:JSON.stringify({id:u.id, suspend:!u.suspended})}); const d=await r.json().catch(()=>({})); if(r.ok) loadAdmin(); else alert(d.error||"처리에 실패했습니다"); }catch(e){ alert("네트워크 오류입니다. 다시 시도해 주세요"); } }} className={"text-[12px] px-3 py-1 rounded-full font-bold "+(u.suspended?"bg-black/5":"bg-red-50 text-red-600")}>{u.suspended?"정지 해제":"정지"}</button></div></div>)}</div></div></div>}
+          </div><div className="mt-4 grid grid-cols-3 gap-2"><div className="bg-[#3D2C00] text-white rounded-2xl p-4"><div className="text-[12px] text-white/60">총 회원</div><div className="text-[22px] font-black">{adminData.users.length}명</div></div><div className="bg-violet-600 text-white rounded-2xl p-4"><div className="text-[12px] text-white/60">절감 진단</div><div className="text-[22px] font-black">{adminData.savings.length}건</div></div><div className="bg-amber-400 text-black rounded-2xl p-4"><div className="text-[12px]">추천</div><div className="text-[22px] font-black">{adminData.referrals?.length||0}건</div></div></div><div className="mt-6"><div className="flex justify-between"><h3 className="font-black">회원 목록</h3><button onClick={loadAdmin} className="text-[12px] bg-black/5 px-3 py-1 rounded-full">새로고침</button></div><div className="mt-3 space-y-2">{adminData.users.map(u=><div key={u.id} className="border rounded-2xl p-4"><div className="flex justify-between items-center"><span className="font-bold">{u.name} {u.suspended && <span className="text-[12px] text-red-500">[정지]</span>}</span><span className="text-[12px] text-black/60">{u.created_at?.slice(0,10)}</span></div><div className="text-[12px] text-black/70 mt-1">{u.phone} | {u.email}</div><div className="mt-2 flex justify-end"><button onClick={async()=>{ if(!confirm((u.suspended?"정지를 해제":"정지")+"할까요?\n"+u.email)) return; try{ const r=await fetch("/api/admin/users/suspend",{method:"POST",headers:{"Content-Type":"application/json", ...authHeaders()},body:JSON.stringify({id:u.id, suspend:!u.suspended})}); const d=await r.json().catch(()=>({})); if(r.ok) loadAdmin(); else alert(d.error||"처리에 실패했습니다"); }catch(e){ alert("네트워크 오류입니다. 다시 시도해 주세요"); } }} className={"text-[12px] px-3 py-1 rounded-full font-bold "+(u.suspended?"bg-black/5":"bg-red-50 text-red-600")}>{u.suspended?"정지 해제":"정지"}</button></div></div>)}</div></div></div>}
         </div>}
       </div>
 

@@ -7,7 +7,7 @@ export default function Terms(){
     <Doc title="이용약관" updated="2026년 12월 6일">
       <section>
         <h2 className="font-black text-[16px]">제1조 (목적)</h2>
-        <p className="mt-2">이 약관은 Fixcut(이하 "서비스")이 제공하는 고정비 절약 진단과 관련 기능의 이용 조건을 정합니다.</p>
+        <p className="mt-2">이 약관은 Fixcut(이하 "서비스")이 제공하는 고정비 절감 진단과 관련 기능의 이용 조건을 정합니다.</p>
       </section>
       <section>
         <h2 className="font-black text-[16px]">제2조 (회원가입)</h2>
@@ -44,7 +44,7 @@ export default function Terms(){
       </section>
       <section>
         <h2 className="font-black text-[16px]">제7조 (서비스의 성격과 면책)</h2>
-        <p className="mt-2">서비스가 보여 주는 절약 금액, 금리 비교, 세액공제 계산은 입력값과 공개 자료를 바탕으로 한 참고용입니다. 금융 상품의 가입이나 해지를 권유하거나 세무 자문을 제공하지 않으며, 실제 결과는 달라질 수 있습니다. 자세한 내용은 면책 안내를 참고하세요.</p>
+        <p className="mt-2">서비스가 보여 주는 절감 금액, 금리 비교, 세액공제 계산은 입력값과 공개 자료를 바탕으로 한 참고용입니다. 금융 상품의 가입이나 해지를 권유하거나 세무 자문을 제공하지 않으며, 실제 결과는 달라질 수 있습니다. 자세한 내용은 면책 안내를 참고하세요.</p>
       </section>
       <section>
         <h2 className="font-black text-[16px]">제8조 (약관의 변경)</h2>
