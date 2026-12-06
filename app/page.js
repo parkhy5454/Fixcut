@@ -1174,7 +1174,7 @@ export default function Page(){
 
         {tab==="my" && <div className="mt-8">
           {auth && <MemberExtras email={auth.email}/>}
-          {!auth ? <div className="text-center py-20"><div className="font-bold mt-2">로그인</div><div className="mt-4 flex flex-col items-center gap-2"><button onClick={()=>setShowAuth("login")} className="bg-[#3D2C00] text-white rounded-full px-8 py-3 font-bold">로그인</button><button onClick={()=>setShowAuth("signup")} className="border-2 border-[#3D2C00] text-[#3D2C00] rounded-full px-8 py-3 font-bold">회원가입</button></div></div> :
+          {!auth ? <div className="text-center py-20"><div className="mt-4 flex flex-col items-center gap-3"><button onClick={()=>setShowAuth("login")} className="w-56 bg-[#3D2C00] text-white rounded-full py-3.5 text-[16px] font-bold">로그인</button><button onClick={()=>setShowAuth("signup")} className="w-56 border-2 border-[#3D2C00] text-[#3D2C00] rounded-full py-3.5 text-[16px] font-bold">회원가입</button></div></div> :
           <div>
             <div className="flex items-center gap-4">
               <div className="w-16 h-16 bg-[#3D2C00] rounded-[20px] flex items-center justify-center text-white font-black text-[22px]">{auth.name[0]}</div>
