@@ -339,6 +339,21 @@ function YearEndTaxCard(){
 
 export default function Page(){
   const [tab,setTab]=useState("home");
+  const [showHomeGuide,setShowHomeGuide]=useState(false);
+  const [homeOs,setHomeOs]=useState("ios");
+  useEffect(()=>{
+    try{
+      const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      const dismissed = localStorage.getItem("fixcut_home_guide_dismissed") === "1";
+      setHomeOs(/Android/i.test(navigator.userAgent) ? "android" : "ios");
+      if(mobile && !standalone && !dismissed) setShowHomeGuide(true);
+    }catch(e){}
+  },[]);
+  const dismissHomeGuide=()=>{
+    try{ localStorage.setItem("fixcut_home_guide_dismissed","1"); }catch(e){}
+    setShowHomeGuide(false);
+  };
   const [auth,setAuth]=useState(null);
   const [showAuth,setShowAuth]=useState(null);
   const [authForm,setAuthForm]=useState({name:"",phone:"",email:"",password:"",referralCode:"",agree:false});
@@ -900,6 +915,15 @@ export default function Page(){
 
   return (
     <main className="min-h-screen bg-[#FFF9E6] pb-[96px] overflow-x-hidden">
+      {showHomeGuide && <div className="fixed top-0 left-0 right-0 z-[60] bg-[#3D2C00] text-white px-5 py-4 shadow-lg">
+        <div className="max-w-[480px] mx-auto flex items-start gap-3">
+          <div className="flex-1">
+            <div className="font-black text-[16px]">홈 화면에 추가하면 앱처럼 쓸 수 있어요</div>
+            <div className="mt-1 text-[14px] text-white/85">{homeOs==="ios" ? "Safari 하단의 공유 버튼(□↑) → \"홈 화면에 추가\"" : "브라우저 메뉴(⋮) → \"홈 화면에 추가\""}</div>
+          </div>
+          <button onClick={dismissHomeGuide} className="text-[14px] font-bold bg-[#FFD23F] text-[#3D2C00] rounded-full px-3 py-1.5 shrink-0">닫기</button>
+        </div>
+      </div>}
       <div className="max-w-[480px] mx-auto px-5 py-5">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-2"><div className="w-[42px] h-[42px] bg-[#3D2C00] rounded-[10px] flex items-center justify-center text-[#FFD23F] text-[20px] font-black tracking-tight">FC</div><span className="font-black">Fixcut</span>{isAdmin && <span className="ml-1 text-[12px] bg-red-500 text-white px-2 py-0.5 rounded-full">ADMIN</span>}</div>
