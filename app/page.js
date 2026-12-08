@@ -895,7 +895,7 @@ export default function Page(){
         objectType: "feed",
         content: {
           title: "Fixcut - 고정비 절감 진단",
-          description: "친구 추천으로 함께 절감해요! 추천 코드: " + referralCode,
+          description: "친구 추천으로 함께 절감해요! 추천 코드: " + referralCode + "\n" + shareLink.replace(/^https?:\/\//, ""),
           imageUrl: window.location.origin + "/icon-512.png",
           link: { mobileWebUrl: shareLink, webUrl: shareLink },
         },
