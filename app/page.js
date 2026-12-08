@@ -889,6 +889,16 @@ export default function Page(){
   };
 
   const shareKakao = async () => {
+    // 휴대폰: 공유 시트로 카카오톡에 주소를 글자로 보냄 (대화창에서 링크로 눌림)
+    if(navigator.share){
+      try{
+        await navigator.share({title:"Fixcut - 고정비 절감 진단", text:"친구 추천으로 함께 절감해요! 추천 코드: "+referralCode+"\n"+shareLink});
+        return;
+      }catch(e){
+        if(e && e.name === "AbortError") return;
+      }
+    }
+    // 그 외: 카카오 공유 카드
     try{
       const K = await loadKakao();
       K.Share.sendDefault({
@@ -905,12 +915,8 @@ export default function Page(){
     }catch(e){
       console.error("kakao share", e);
     }
-    if(navigator.share){
-      navigator.share({title:"Fixcut - 고정비 절감 진단", text:"친구 추천으로 함께 절감해요! 내 코드: "+referralCode, url:shareLink});
-    } else {
-      copyLink();
-      alert("링크가 복사되었습니다! 카톡에 붙여넣기 하세요");
-    }
+    copyLink();
+    alert("링크가 복사되었습니다! 카톡에 붙여넣기 하세요");
   };
 
   return (
